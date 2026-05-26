@@ -1,0 +1,3270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>姑苏园韵 - 苏州园林文化交互平台</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <!-- 字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap');
+        
+        :root {
+            --primary-color: #8B2500;       /* 朱红/宫墙红 */
+            --primary-dark: #6B1C00;        /* 深朱红 */
+            --secondary-color: #2F4F4F;     /* 黛青 */
+            --accent-color: #C8A45C;        /* 琉璃金 */
+            --accent-light: #E8D5A0;        /* 浅金 */
+            --text-color: #2C1810;          /* 墨褐 */
+            --text-light: #5C4033;          /* 浅墨褐 */
+            --bg-color: #F5F0E8;            /* 宣纸米 */
+            --bg-warm: #EDE4D3;             /* 暖宣纸 */
+            --border-color: #8B6914;        /* 金边 */
+            --border-dark: #5C4033;         /* 深边框 */
+            --card-bg: rgba(245, 240, 232, 0.92);
+            --panel-bg: rgba(245, 240, 232, 0.95);
+        }
+        
+        body {
+            font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', 'Microsoft YaHei', 'SimSun', serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Ma Shan Zheng', 'Noto Serif SC', 'Microsoft YaHei', 'SimSun', cursive;
+        }
+        
+        .ink-bg {
+            background: 
+                linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)),
+                url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPgogIDxmaWx0ZXIgaWQ9Im4iPgoICAgPGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuNjUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giIHJlc3VsdD0ibm9pc2UiLz4KICAgIDxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz4KICA8L2ZpbHRlcj4KICA8cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbikiIG9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+');
+            background-size: cover;
+        }
+        
+        body {
+            background-color: transparent !important;
+            background-image: none !important;
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+        
+        .window-frame {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15), inset 0 0 30px rgba(200,164,92,0.05);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        /* ★ 中式角花装饰 */
+        .window-frame::before,
+        .window-frame::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: var(--accent-color);
+            border-style: solid;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .window-frame::before {
+            top: -1px; left: -1px;
+            border-width: 3px 0 0 3px;
+        }
+        .window-frame::after {
+            top: -1px; right: -1px;
+            border-width: 3px 3px 0 0;
+        }
+
+        .window-title {
+            background: linear-gradient(90deg, var(--secondary-color) 0%, var(--secondary-color) 100%);
+            color: var(--accent-light);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--accent-light);
+            transition: all 0.3s ease;
+            border: 1px solid var(--primary-dark);
+            border-radius: 2px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(139,37,0,0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-warm);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            border-radius: 2px;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--accent-light);
+            transform: translateY(-1px);
+        }
+
+        .progress-bar {
+            background-color: var(--bg-warm);
+            height: 6px;
+            border-radius: 0;
+            overflow: hidden;
+            border: 1px solid rgba(200,164,92,0.3);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(200,164,92,0.3);
+            border-radius: 2px;
+        }
+        
+        /* 四季飘落动画 */
+        .falling-element {
+            position: fixed;
+            top: -10%;
+            z-index: 1;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-10%) rotate(0deg);
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 动态雾气效果 */
+        .fog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            z-index: 5;
+            pointer-events: none;
+            animation: fogMove 20s linear infinite;
+        }
+        
+        @keyframes fogMove {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        /* 音乐控制按钮 */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 2px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        /* 移动端样式调整 */
+        @media (max-width: 640px) {
+            /* 调整音乐控制按钮位置，使其位于诗词窗口内部 */
+            .music-control {
+                position: absolute;
+                top: 2px;
+                right: 2px;
+                z-index: 20;
+            }
+            
+            /* 调整季节选择模块位置 */
+            #poetry-game .season-container {
+                top: 2px;
+                left: 2px;
+                right: auto;
+                z-index: 10;
+            }
+            
+            /* AI助手移动端样式 */
+            #ai-chat-container {
+                width: 280px;
+            }
+            
+            /* 移动端适配 */
+            @media (max-width: 640px) {
+                #ai-chat-container {
+                    width: 100%;
+                    max-width: 100%;
+                    left: 0;
+                    right: 0;
+                    bottom: 72px; /* 与底部导航栏保持距离 */
+                    margin: 0;
+                    border-radius: 12px 12px 0 0;
+                }
+                
+                #ai-chat-messages {
+                    height: 300px;
+                }
+                
+                #ai-assistant-btn {
+                    bottom: 80px;
+                    right: 16px;
+                }
+            }
+        }
+        
+        /* AI助手样式 */
+        #ai-assistant-btn {
+            background-color: var(--primary-color);
+            color: var(--accent-light);
+            border-radius: 2px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(139,37,0,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid var(--primary-dark);
+        }
+        
+        #ai-assistant-btn:hover {
+            background-color: var(--primary-dark);
+            transform: scale(1.05);
+        }
+        
+        #ai-chat-container {
+            width: 320px;
+            background-color: var(--panel-bg);
+            border-radius: 2px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        
+        #ai-chat-messages {
+            height: 256px;
+            overflow-y: auto;
+            background-color: var(--bg-warm);
+            padding: 12px;
+        }
+        
+        .ai-message, .user-message {
+            margin-bottom: 12px;
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 2px;
+            word-wrap: break-word;
+        }
+        
+        .ai-message {
+            background-color: var(--card-bg);
+            border-left: 2px solid var(--accent-color);
+            align-self: flex-start;
+        }
+        
+        .user-message {
+            background-color: var(--secondary-color);
+            color: var(--accent-light);
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        
+        #ai-chat-input {
+            width: 100%;
+            border: 1px solid var(--border-color);
+            border-radius: 2px;
+            padding: 8px 12px;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+        
+        #send-ai-message {
+            background-color: var(--primary-color);
+            color: var(--accent-light);
+            border: 1px solid var(--primary-dark);
+            border-radius: 2px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        #send-ai-message:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .music-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        /* 竹叶光标 */
+        body {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%238B9A8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>'), auto;
+        }
+        
+        /* 印章答对动画 */
+        .stamp-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0) rotate(-45deg);
+            opacity: 0;
+            animation: stampAppear 0.6s ease-out forwards;
+        }
+        
+        @keyframes stampAppear {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(-45deg);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2) rotate(-45deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1) rotate(-45deg);
+                opacity: 0.6;
+            }
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-color: var(--accent-color);
+        }
+
+        /* ★ 视频背景全局可读性增强 — 古典毛玻璃风格 */
+        .window-frame {
+            background: rgba(245, 240, 232, 0.78) !important;
+            backdrop-filter: blur(16px) saturate(1.2) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(1.2) !important;
+        }
+
+        #splash-screen .text-center h1 {
+            color: #fff !important;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.6), 0 0 40px rgba(139,37,0,0.3);
+        }
+
+        #splash-screen .text-center p {
+            color: rgba(255,255,255,0.9) !important;
+            text-shadow: 0 1px 12px rgba(0,0,0,0.5);
+        }
+
+        #splash-screen .window-loading {
+            border-color: rgba(200,164,92,0.6) !important;
+        }
+
+        #splash-screen .window-loading::before {
+            border-color: rgba(200,164,92,0.3) !important;
+        }
+
+        #splash-screen #start-btn {
+            background: rgba(139,37,0,0.7) !important;
+            color: var(--accent-light) !important;
+            border: 1.5px solid var(--accent-color);
+            backdrop-filter: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            text-shadow: none;
+            border-radius: 2px;
+        }
+
+        #splash-screen #start-btn:hover {
+            background: rgba(139,37,0,0.9) !important;
+            border-color: var(--accent-light);
+            box-shadow: 0 6px 30px rgba(0,0,0,0.4);
+        }
+
+        .card {
+            background: rgba(245, 240, 232, 0.7) !important;
+            backdrop-filter: blur(12px) saturate(1.1) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(1.1) !important;
+        }
+
+        #navigation {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+            border-top: none !important;
+        }
+
+        #navigation .nav-btn {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        #navigation .nav-btn span {
+            font-weight: 500;
+            color: var(--text-light) !important;
+        }
+
+        #navigation .nav-btn.active span {
+            color: var(--primary-color) !important;
+            font-weight: 600;
+        }
+
+        .modal {
+            background: rgba(44,24,16,0.5) !important;
+            backdrop-filter: blur(6px) !important;
+        }
+
+        .modal-content {
+            background: rgba(245, 240, 232, 0.92) !important;
+            backdrop-filter: blur(12px) !important;
+            border: 1px solid var(--border-color);
+            border-radius: 2px;
+        }
+
+        #ai-chat-container {
+            background: rgba(245, 240, 232, 0.88) !important;
+            backdrop-filter: blur(14px) saturate(1.1) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(1.1) !important;
+        }
+
+        #ai-assistant-btn {
+            background-color: var(--primary-color) !important;
+            box-shadow: 0 4px 16px rgba(139,37,0,0.3) !important;
+        }
+        
+        .tab-active {
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .loading-animation {
+            width: 80px;
+            height: 80px;
+            border: 4px solid var(--secondary-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .window-loading {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+        
+        .window-loading::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 8px solid var(--secondary-color);
+            border-radius: 8px;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            animation: windowClip 2s ease-in-out infinite;
+        }
+        
+        @keyframes windowClip {
+            0%, 100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+            25% { clip-path: polygon(20% 20%, 80% 20%, 80% 80%, 20% 80%); }
+            50% { clip-path: polygon(30% 30%, 70% 30%, 70% 70%, 30% 70%); }
+            75% { clip-path: polygon(40% 40%, 60% 40%, 60% 60%, 40% 60%); }
+        }
+        
+
+        
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+            font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', 'Microsoft YaHei', 'SimSun', serif;
+            color: #333333;
+        }
+        
+        #story-title {
+            font-family: 'Ma Shan Zheng', 'Noto Serif SC', 'Microsoft YaHei', 'SimSun', cursive;
+            color: #333333;
+        }
+        
+        #story-content {
+            font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', 'Microsoft YaHei', 'SimSun', serif;
+            color: #333333;
+            line-height: 1.6;
+        }
+        
+        /* 徽章动画 */
+        .badge-animation {
+            animation: badgeAppear 1.5s ease-out forwards;
+        }
+        
+        @keyframes badgeAppear {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(0deg); opacity: 0.8; }
+            70% { transform: scale(0.9) rotate(0deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        /* 未解锁状态的徽章样式 */
+        .badge-locked {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            transition: all 0.3s ease;
+        }
+        
+        /* 悬停效果 */
+        .badge-animation:hover {
+            transform: scale(1.05);
+            transition: transform 0.3s ease;
+        }
+        /* ★ 四季全屏沉浸式覆盖层样式 */
+        .seasons-overlay {
+            position: fixed; inset: 0; z-index: 1000;
+            background: #0a0a0a; opacity: 0; visibility: hidden;
+            transition: opacity 0.6s ease, visibility 0.6s ease; overflow: hidden;
+        }
+        .seasons-overlay.active { opacity: 1; visibility: visible; }
+        .seasons-video-wrap { position: absolute; inset: 0; z-index: 1; }
+        .seasons-video-wrap video {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; opacity: 0; transition: opacity 1s ease;
+        }
+        .seasons-video-wrap video.active { opacity: 1; }
+        .seasons-fallback {
+            position: absolute; inset: 0; z-index: 0; display: none;
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 50%, #2d3436 100%);
+        }
+        .seasons-fallback.show { display: block; }
+        .seasons-fallback-bg {
+            position: absolute; inset: 0;
+            background-image: radial-gradient(circle at 20% 50%, rgba(212,160,160,0.1) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 50%, rgba(45,106,79,0.1) 0%, transparent 50%);
+        }
+        .seasons-fallback-content {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; color: rgba(255,255,255,0.6);
+        }
+        .seasons-fallback-icon {
+            font-family: 'Ma Shan Zheng', serif; font-size: clamp(6rem, 15vw, 10rem);
+            opacity: 0.3; animation: float 4s ease-in-out infinite;
+        }
+        .seasons-fallback-text {
+            font-family: 'ZCOOL XiaoWei', serif; font-size: clamp(1rem, 3vw, 1.5rem);
+            letter-spacing: 0.5em; margin-top: 1rem; opacity: 0.5;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .seasons-gradient {
+            position: absolute; inset: 0; z-index: 2; pointer-events: none;
+            background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, transparent 30%, transparent 60%, rgba(0,0,0,0.5) 100%),
+                        linear-gradient(90deg, rgba(0,0,0,0.4) 0%, transparent 40%);
+        }
+        .seasons-close {
+            position: absolute; top: 2rem; right: 2.5rem; z-index: 10;
+            width: 48px; height: 48px; border: 1px solid rgba(255,255,255,0.2); border-radius: 50%;
+            background: rgba(0,0,0,0.3); backdrop-filter: blur(8px); color: #fff; font-size: 1.2rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            opacity: 0; transform: translateY(-10px); transition: all 0.4s ease;
+        }
+        .seasons-overlay.active .seasons-close { opacity: 1; transform: translateY(0); transition-delay: 0.6s; }
+        .seasons-close:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.4); transform: rotate(90deg); }
+        .seasons-info {
+            position: absolute; bottom: 8vh; left: 6vw; z-index: 5; color: #fff; max-width: 600px;
+        }
+        .seasons-info-tag {
+            display: inline-block; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+            padding: 0.3rem 1rem; border: 1px solid rgba(255,255,255,0.25); border-radius: 100px; margin-bottom: 1.5rem;
+            opacity: 0; transform: translateY(20px);
+        }
+        .seasons-info-title {
+            font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif; font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 400; letter-spacing: 0.06em; line-height: 1.3; margin-bottom: 1rem;
+            opacity: 0; transform: translateY(30px); text-shadow: 0 4px 30px rgba(0,0,0,0.4);
+        }
+        .seasons-info-desc {
+            font-size: 0.95rem; line-height: 2; opacity: 0; transform: translateY(20px);
+            font-weight: 300; color: rgba(255,255,255,0.8);
+        }
+        .seasons-info-poem {
+            margin-top: 1.5rem; font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif; font-size: 1.05rem;
+            letter-spacing: 0.1em; opacity: 0; transform: translateY(20px); color: rgba(255,255,255,0.6); font-style: italic;
+        }
+        .seasons-controls {
+            position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); z-index: 10;
+            display: flex; align-items: center; gap: 0; opacity: 0; transition: opacity 0.4s ease 0.8s;
+        }
+        .seasons-overlay.active .seasons-controls { opacity: 1; }
+        .seasons-ctrl-btn {
+            position: relative; padding: 0.6rem 1.8rem; border: none; background: transparent;
+            color: rgba(255,255,255,0.5); font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+            font-size: 0.8rem; letter-spacing: 0.15em; cursor: pointer; transition: all 0.4s ease;
+        }
+        .seasons-ctrl-btn:hover { color: rgba(255,255,255,0.9); }
+        .seasons-ctrl-btn.active { color: #fff; }
+        .seasons-ctrl-btn.active::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 20px; height: 2px; border-radius: 1px; transition: background 0.4s ease;
+        }
+        .seasons-ctrl-btn[data-season="spring"].active::after { background: #d4a0a0; }
+        .seasons-ctrl-btn[data-season="summer"].active::after { background: #2d6a4f; }
+        .seasons-ctrl-btn[data-season="autumn"].active::after { background: #bc6c25; }
+        .seasons-ctrl-btn[data-season="winter"].active::after { background: #7fb3c9; }
+        .seasons-ctrl-divider { width: 1px; height: 16px; background: rgba(255,255,255,0.15); margin: 0 0.5rem; }
+        .seasons-progress { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; z-index: 10; background: rgba(255,255,255,0.1); }
+        .seasons-progress-bar { height: 100%; width: 0%; transition: width 0.3s linear, background 0.6s ease; background: #d4a0a0; }
+        .seasons-time {
+            position: absolute; top: 50%; right: 3vw; transform: translateY(-50%); z-index: 5;
+            text-align: right; color: rgba(255,255,255,0.4); opacity: 0; transition: opacity 0.4s ease 0.8s;
+        }
+        .seasons-overlay.active .seasons-time { opacity: 1; }
+        .seasons-time-label { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .seasons-time-value {
+            font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif; font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 300; letter-spacing: 0.05em; line-height: 1; color: rgba(255,255,255,0.7); transition: color 0.6s ease;
+        }
+        .seasons-loader {
+            position: absolute; inset: 0; z-index: 20; background: #0a0a0a;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+            opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .seasons-loader.active { opacity: 1; visibility: visible; }
+        .seasons-loader-text { font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif; font-size: 1rem; letter-spacing: 0.2em; margin-bottom: 2rem; color: rgba(255,255,255,0.6); }
+        .seasons-loader-bar { width: 200px; height: 1px; background: rgba(255,255,255,0.1); border-radius: 1px; overflow: hidden; }
+        .seasons-loader-fill { height: 100%; width: 0%; background: var(--accent-color); transition: width 0.3s ease; }
+        @media (max-width: 640px) {
+            .seasons-info { left: 5vw; bottom: 12vh; max-width: 85%; }
+            .seasons-time { display: none; }
+            .seasons-ctrl-btn { padding: 0.5rem 1rem; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body class="ink-bg">
+    <!-- ★ 全屏循环视频背景 -->
+    <div id="global-video-bg" style="position:fixed;inset:0;z-index:-1;overflow:hidden;">
+        <video autoplay muted loop playsinline preload="auto"
+               style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260228_065522_522e2295-ba22-457e-8fdb-fbcd68109c73.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- 启动引导页 — 古典园林入口 -->
+    <div id="splash-screen" class="fixed inset-0 flex flex-col items-center justify-center bg-cover bg-center" style="background: transparent;">
+        <div class="text-center" style="position:relative;">
+            <!-- ★ 牌匾装饰 -->
+            <div style="position:relative; display:inline-block; padding: 20px 48px; margin-bottom: 16px;">
+                <!-- 牌匾外框 -->
+                <div style="position:absolute; inset:0; border: 2px solid var(--accent-color); pointer-events:none;"></div>
+                <!-- 牌匾内框 -->
+                <div style="position:absolute; inset:4px; border: 1px solid rgba(200,164,92,0.5); pointer-events:none;"></div>
+                <!-- 上方角花 -->
+                <div style="position:absolute; top:-1px; left:-1px; width:16px; height:16px; border-top:3px solid var(--accent-color); border-left:3px solid var(--accent-color);"></div>
+                <div style="position:absolute; top:-1px; right:-1px; width:16px; height:16px; border-top:3px solid var(--accent-color); border-right:3px solid var(--accent-color);"></div>
+                <!-- 下方角花 -->
+                <div style="position:absolute; bottom:-1px; left:-1px; width:16px; height:16px; border-bottom:3px solid var(--accent-color); border-left:3px solid var(--accent-color);"></div>
+                <div style="position:absolute; bottom:-1px; right:-1px; width:16px; height:16px; border-bottom:3px solid var(--accent-color); border-right:3px solid var(--accent-color);"></div>
+
+                <h1 class="text-4xl md:text-6xl font-bold mb-0" style="color:#fff; text-shadow: 0 2px 20px rgba(0,0,0,0.6), 0 0 40px rgba(139,37,0,0.3); letter-spacing: 0.15em;">姑苏园韵</h1>
+            </div>
+
+            <!-- 分隔线 — 回纹风格 -->
+            <div style="width: 200px; margin: 0 auto 20px; height: 2px; background: linear-gradient(90deg, transparent, var(--accent-color), transparent);"></div>
+
+            <p class="text-lg md:text-xl mb-8" style="color: rgba(255,255,255,0.88); text-shadow: 0 1px 12px rgba(0,0,0,0.5); letter-spacing: 0.2em;">品园林诗词 · 探古建匠心 · 阅千年典故</p>
+            <div class="window-loading mx-auto mb-8"></div>
+            <button id="start-btn" class="btn-primary px-8 py-3 text-lg font-medium hidden" style="letter-spacing: 0.15em;">开启游园</button>
+        </div>
+    </div>
+
+    <!-- 诗词闯关模块 -->
+    <div id="poetry-game" class="container mx-auto px-4 py-8 pb-24 hidden">
+        <div class="window-frame rounded-lg p-6 pb-8 relative">
+            <!-- 顶部控制栏：选择季节 + 音乐按钮 -->
+            <div class="absolute top-2 left-2 right-2 z-10 flex justify-between items-start pointer-events-none">
+                <!-- 左侧：选择季节 -->
+                <div class="bg-white bg-opacity-90 rounded-sm p-2 shadow-sm season-container pointer-events-auto" style="border: 1px solid var(--border-color);">
+                    <div class="flex justify-between items-center cursor-pointer season-toggle touch-manipulation">
+                        <h4 class="text-xs font-medium">选择季节</h4>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-600 transition-transform duration-300 season-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1 mt-1 overflow-hidden transition-all duration-300 ease-in-out season-options" style="max-height: 0;">
+                        <button class="season-btn p-1 rounded-sm transition-colors touch-manipulation" data-season="spring" style="background: rgba(139,37,0,0.08);">
+                            <div class="text-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-auto" style="color: var(--primary-color)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                </svg>
+                                <span class="text-xs mt-0.5 block">春季</span>
+                            </div>
+                        </button>
+                        <button class="season-btn p-1 rounded-sm transition-colors touch-manipulation" data-season="summer" style="background: rgba(200,164,92,0.15);">
+                            <div class="text-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-auto" style="color: var(--accent-color)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                                </svg>
+                                <span class="text-xs mt-0.5 block">夏季</span>
+                            </div>
+                        </button>
+                        <button class="season-btn p-1 rounded-sm transition-colors touch-manipulation" data-season="autumn" style="background: rgba(188,108,37,0.1);">
+                            <div class="text-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-auto" style="color: #bc6c25" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                </svg>
+                                <span class="text-xs mt-0.5 block">秋季</span>
+                            </div>
+                        </button>
+                        <button class="season-btn p-1 rounded-sm transition-colors touch-manipulation" data-season="winter" style="background: rgba(47,79,79,0.1);">
+                            <div class="text-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-auto" style="color: var(--secondary-color)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span class="text-xs mt-0.5 block">冬季</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <!-- 右侧：音乐按钮 -->
+                <div class="music-control pointer-events-auto" id="music-control" style="position: relative; top: 0; right: 0;">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" style="color: var(--primary-color)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18V5l12-2v13M9 18c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 13l12-2" />
+                    </svg>
+                </div>
+            </div>
+            <h2 class="text-3xl font-bold text-center mb-6">诗词闯关</h2>
+            
+            <div class="progress-bar mb-6">
+                <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            
+            <div id="question-container" class="mb-8">
+                <h3 id="question-text" class="text-xl font-medium mb-4 text-center">准备开始...</h3>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+            </div>
+            
+            <div id="feedback-container" class="mb-6 hidden">
+                <div id="feedback-message" class="text-center py-4 rounded-lg"></div>
+            </div>
+            
+            <!-- 装饰元素 -->
+            <div class="decorations mt-8">
+                <div class="flex justify-center">
+                    <div class="w-3/4 h-px" style="background: linear-gradient(90deg, transparent, var(--accent-color), transparent);"></div>
+                </div>
+                <div class="flex justify-center mt-8">
+                    <div class="text-center italic" style="color: var(--primary-color)">
+                        <p>腹有诗书气自华</p>
+                        <p class="text-sm mt-1">—— 苏轼</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- 园林文化知识库模块 -->
+    <div id="knowledge-base" class="container mx-auto px-4 py-8 pb-24 hidden">
+        <div class="window-frame rounded-lg p-6 pb-8 relative">
+            <!-- 四季选择 -->
+            <div class="absolute top-2 right-2 z-10 bg-white bg-opacity-90 rounded-lg p-2 shadow-sm w-48 sm:w-40">
+                <div class="flex justify-between items-center cursor-pointer season-toggle">
+                    <h4 class="text-xs font-medium text-center">选择季节</h4>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-600 transition-transform duration-300 season-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+                <div class="grid grid-cols-2 gap-1 mt-1 overflow-hidden transition-all duration-300 ease-in-out season-options" style="max-height: 0;">
+                    <button class="season-btn p-1 rounded-md bg-green-100 hover:bg-green-200 transition-colors" data-season="spring">
+                        <div class="text-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-auto" style="color: var(--accent-color)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            <span class="text-xs mt-0.5 block">春季</span>
+                        </div>
+                    </button>
+                    <button class="season-btn p-1 rounded-md bg-yellow-100 hover:bg-yellow-200 transition-colors" data-season="summer">
+                        <div class="text-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-auto text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                            <span class="text-xs mt-0.5 block">夏季</span>
+                        </div>
+                    </button>
+                    <button class="season-btn p-1 rounded-md bg-orange-100 hover:bg-orange-200 transition-colors" data-season="autumn">
+                        <div class="text-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-auto text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                            <span class="text-xs mt-0.5 block">秋季</span>
+                        </div>
+                    </button>
+                    <button class="season-btn p-1 rounded-md bg-blue-100 hover:bg-blue-200 transition-colors" data-season="winter">
+                        <div class="text-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-auto text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span class="text-xs mt-0.5 block">冬季</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+            <h2 class="text-3xl font-bold text-center mb-6">园林文化知识库</h2>
+            
+            <div class="border-b border-gray-300 mb-6">
+                <ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="knowledge-tabs">
+                    <li class="mr-2">
+                        <a href="#" class="inline-block p-4 tab-active" data-tab="stories">历史典故库</a>
+                    </li>
+                    <li class="mr-2">
+                        <a href="#" class="inline-block p-4" data-tab="poems">诗词大全库</a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- 历史典故库 -->
+            <div id="stories-tab" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 典故卡片将通过JS生成 -->
+                </div>
+            </div>
+            
+            <!-- 诗词大全库 -->
+            <div id="poems-tab" class="tab-content hidden">
+                <div class="mb-6">
+                    <input type="text" id="poem-search" placeholder="搜索诗词..." class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                </div>
+                <div id="poem-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 诗词卡片将通过JS生成 -->
+                </div>
+                <div id="pagination" class="flex justify-center mt-8">
+                    <!-- 分页按钮将通过JS生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导航栏 -->
+    
+
+    
+    <!-- 动态雾气效果 -->
+    <div class="fog" id="fog" style="display: none;"></div>
+    
+    <!-- 园境AI按钮 -->
+    <button id="ai-assistant-btn" class="fixed bottom-20 right-4 z-50 bg-primary text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg hover:bg-opacity-90 transition-all duration-300">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+        </svg>
+    </button>
+    
+    <!-- 园境AI聊天界面 -->
+    <div id="ai-chat-container" class="fixed bottom-28 right-4 z-50 w-80 bg-white rounded-lg shadow-xl hidden">
+        <div style="background-color: var(--primary-color); color: var(--accent-light); padding: 12px; border-top-left-radius: 2px; border-top-right-radius: 2px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent-color);">
+            <h3 style="font-family: 'Ma Shan Zheng', cursive; font-size: 18px; font-weight: 500;">园境</h3>
+            <div class="flex items-center space-x-2">
+                <button id="ai-voice-control" style="color: white; transition: color 0.3s ease; cursor: pointer;" title="暂停/继续语音">
+                    <svg id="ai-voice-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M12 9h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                    </svg>
+                </button>
+                <button id="close-ai-chat" style="color: white; transition: color 0.3s ease; cursor: pointer;">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="ai-chat-messages" class="p-3 h-64 overflow-y-auto bg-secondary bg-opacity-50">
+            <!-- 聊天消息将在这里显示 -->
+        </div>
+        <div class="p-3 border-t border-accent">
+            <div class="flex">
+                <input type="text" id="ai-chat-input" class="flex-1 border border-gray-300 rounded-l-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="请输入您的问题...">
+                <button id="send-ai-message" class="bg-primary text-white px-4 py-2 rounded-r-lg hover:bg-opacity-90 transition-colors duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 导航栏 -->
+    <nav id="navigation" class="fixed bottom-0 left-0 right-0 bg-transparent py-4 hidden">
+        <div class="container mx-auto flex justify-around">
+            <button class="nav-btn relative flex flex-col items-center px-6 py-3" data-target="poetry-game">
+                <div class="w-16 h-16 relative mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <path d="M50 0 C70 20, 90 40, 100 50 C90 60, 70 80, 50 100 C30 80, 10 60, 0 50 C10 40, 30 20, 50 0" fill="none" stroke="#C8A45C" stroke-width="3" />
+                        <path d="M50 10 C65 25, 85 45, 90 50 C85 55, 65 75, 50 90 C35 75, 15 55, 10 50 C15 45, 35 25, 50 10" fill="rgba(255,255,255,0.95)" stroke="#C8A45C" stroke-width="2" />
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" style="color: #5C7A5C" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                </div>
+                <span class="text-xs mt-1" style="color: var(--text-color);">诗词闯关</span>
+            </button>
+
+            <!-- ★ 四季漫游按钮 -->
+            <button class="nav-btn relative flex flex-col items-center px-6 py-3" id="nav-seasons-btn">
+                <div class="w-16 h-16 relative mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <path d="M50 0 C70 20, 90 40, 100 50 C90 60, 70 80, 50 100 C30 80, 10 60, 0 50 C10 40, 30 20, 50 0" fill="none" stroke="#C8A45C" stroke-width="3" />
+                        <path d="M50 10 C65 25, 85 45, 90 50 C85 55, 65 75, 50 90 C35 75, 15 55, 10 50 C15 45, 35 25, 50 10" fill="rgba(255,255,255,0.95)" stroke="#C8A45C" stroke-width="2" />
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" style="color: #5C7A5C" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2m0 2a2 2 0 100 4m0-4a2 2 0 110 4m10-4V2m0 2a2 2 0 100 4m0-4a2 2 0 110 4M3 20a2 2 0 002 2h14a2 2 0 002-2V8l-4-4H5a2 2 0 00-2 2v14z" />
+                        </svg>
+                    </div>
+                </div>
+                <span class="text-xs mt-1" style="color: var(--text-color);">四季漫游</span>
+            </button>
+
+            <button class="nav-btn relative flex flex-col items-center px-6 py-3" data-target="knowledge-base">
+                <div class="w-16 h-16 relative mb-2">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <path d="M50 0 C70 20, 90 40, 100 50 C90 60, 70 80, 50 100 C30 80, 10 60, 0 50 C10 40, 30 20, 50 0" fill="none" stroke="#C8A45C" stroke-width="3" />
+                        <path d="M50 10 C65 25, 85 45, 90 50 C85 55, 65 75, 50 90 C35 75, 15 55, 10 50 C15 45, 35 25, 50 10" fill="rgba(255,255,255,0.95)" stroke="#C8A45C" stroke-width="2" />
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" style="color: #5C7A5C" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                </div>
+                <span class="text-xs mt-1" style="color: var(--text-color);">知识库</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 装饰元素 -->
+    <!-- 左下角太湖石装饰 -->
+    <div class="fixed bottom-20 left-4 z-10 opacity-30">
+        <div class="w-20 h-20">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M30 10 Q20 30, 30 50 Q40 70, 60 60 Q80 50, 70 30 Q60 10, 30 10" fill="#2F4F4F" />
+                <path d="M35 20 Q25 35, 35 55 Q45 75, 65 65 Q85 55, 75 35 Q65 20, 35 20" fill="#C8A45C" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- 右下角小石灯笼回到顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-20 right-4 z-10 opacity-70 hover:opacity-100 transition-opacity duration-300 hidden">
+        <div class="w-12 h-16 relative">
+            <!-- 石灯笼底座 -->
+            <div class="absolute bottom-0 w-12 h-4 rounded-t-sm" style="background: var(--secondary-color);"></div>
+            <!-- 石灯笼主体 -->
+            <div class="absolute bottom-4 w-10 h-10 left-1 rounded-sm flex items-center justify-center" style="background: var(--bg-warm); border: 1px solid var(--border-color);">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" style="color: var(--primary-color);" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                </svg>
+            </div>
+            <!-- 石灯笼顶部 -->
+            <div class="absolute bottom-14 w-12 h-2" style="background: var(--secondary-color);"></div>
+            <div class="absolute bottom-16 w-8 h-2 left-2" style="background: var(--text-light);"></div>
+        </div>
+    </button>
+
+    <!-- 解锁提示弹窗 -->
+    <div id="unlock-modal" class="modal hidden">
+        <div class="modal-content text-center">
+            <h3 class="text-2xl font-bold mb-4">恭喜解锁！</h3>
+            <div class="badge-animation mb-6">
+                <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 圆形背景 -->
+                    <circle cx="60" cy="60" r="55" fill="#F5F0E8" stroke="#C8A45C" stroke-width="2"/>
+                    <!-- 亭台楼阁剪影 -->
+                    <path d="M30 70 L35 60 L45 60 L50 70 L30 70" fill="#2F4F4F"/>
+                    <rect x="32" y="70" width="16" height="10" fill="#2F4F4F"/>
+                    <!-- 花窗 -->
+                    <circle cx="60" cy="60" r="15" fill="none" stroke="#C8A45C" stroke-width="1"/>
+                    <path d="M60 45 L60 75 M45 60 L75 60" stroke="#C8A45C" stroke-width="1"/>
+                    <path d="M51.2 51.2 L68.8 68.8 M51.2 68.8 L68.8 51.2" stroke="#C8A45C" stroke-width="1"/>
+                    <!-- 曲桥 -->
+                    <path d="M80 70 Q85 65 90 70 Q95 75 100 70" stroke="#2F4F4F" stroke-width="2" fill="none"/>
+                    <!-- 文字 -->
+                    <text x="60" y="90" font-family="'Noto Serif SC', serif" font-size="16" text-anchor="middle" fill="#2C1810">园林知音</text>
+                    <!-- 印章效果 -->
+                    <circle cx="60" cy="40" r="12" fill="#8B2500" opacity="0.8"/>
+                    <text x="60" y="43" font-family="'Noto Serif SC', serif" font-size="10" text-anchor="middle" fill="#E8D5A0">知音</text>
+                </svg>
+            </div>
+            <p class="mb-4">您已成功解锁新模块！</p>
+            <button id="download-badge" class="btn-primary px-6 py-2 rounded-lg mr-2">下载徽章</button>
+            <button id="close-unlock-modal" class="btn-secondary px-6 py-2 rounded-lg">关闭</button>
+        </div>
+    </div>
+
+    <!-- 典故详情弹窗 -->
+    <div id="story-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="story-title" class="text-2xl font-bold mb-4"></h3>
+            <p id="story-content" class="mb-6"></p>
+            <!-- 音频播放控件 -->
+            <div id="audio-player" class="mb-6 p-4 bg-gray-50 rounded-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <button id="play-audio" class="transition-colors" style="color: var(--primary-color)">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M12 15h8a2 2 0 002-2V5a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <input type="range" id="audio-volume" class="w-20 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" min="0" max="100" value="80">
+                        <span id="audio-time" class="text-sm text-gray-600">0:00 / 0:00</span>
+                    </div>
+                </div>
+                <input type="range" id="audio-progress" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" min="0" max="100" value="0">
+                <div id="audio-loading" class="mt-2 text-sm text-gray-500 hidden">加载中...</div>
+            </div>
+            <button id="close-story-modal" class="btn-secondary px-6 py-2 rounded-lg">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        // 初始化季节选择切换功能
+        function initSeasonToggle() {
+            // 为每个季节选择区域添加切换功能
+            const toggleElements = document.querySelectorAll('.season-toggle');
+            
+            toggleElements.forEach(toggle => {
+                // 处理点击事件
+                function handleToggle(event) {
+                    const options = this.nextElementSibling;
+                    const icon = this.querySelector('.season-icon') || this.querySelector('svg');
+                    const container = this.closest('.season-container');
+                    
+                    // 切换显示/隐藏
+                    if (options.style.maxHeight === '0px' || !options.style.maxHeight) {
+                        options.style.maxHeight = options.scrollHeight + 'px';
+                        icon.style.transform = 'rotate(180deg)';
+                        // 在移动端，当展开季节选择时，恢复原始宽度
+                        if (window.innerWidth < 640) {
+                            container.style.width = '120px'; // 恢复原始宽度
+                        }
+                    } else {
+                        options.style.maxHeight = '0px';
+                        icon.style.transform = 'rotate(0deg)';
+                        // 在移动端，当关闭季节选择时，缩小宽度
+                        if (window.innerWidth < 640) {
+                            container.style.width = '80px'; // 缩小宽度
+                        }
+                    }
+                }
+                
+                // 添加点击事件监听器（在移动设备上也会触发）
+                toggle.addEventListener('click', handleToggle);
+            });
+            
+            // 初始化移动端宽度
+            if (window.innerWidth < 640) {
+                const containers = document.querySelectorAll('.season-container');
+                containers.forEach(container => {
+                    container.style.width = '80px'; // 初始缩小宽度
+                });
+            }
+        }
+        
+        // 数据
+        const poetryQuestions = {
+            easy: [
+                { question: "拙政园里荷花香，", options: ["绿树阴浓夏日长", "满池荷叶碧苍苍", "映日荷花别样红", "接天莲叶无穷碧"], answer: 1, source: "《拙政园》", appreciation: "描绘了拙政园夏日荷花盛开的美景。" },
+                { question: "留园奇石冠江南，", options: ["峰回路转见桃源", "曲径通幽处", "禅房花木深", "山重水复疑无路"], answer: 0, source: "《留园》", appreciation: "赞美了留园奇石的独特魅力。" },
+                { question: "狮子林里石嶙峋，", options: ["仿佛群狮聚山林", "乱石穿空惊涛拍岸", "千岩万转路不定", "迷花倚石忽已暝"], answer: 0, source: "《狮子林》", appreciation: "形象地描绘了狮子林奇石的形态。" },
+                { question: "沧浪亭外水悠悠，", options: ["烟波江上使人愁", "不尽长江滚滚流", "白云千载空悠悠", "清风明月任去留"], answer: 3, source: "《沧浪亭》", appreciation: "表现了沧浪亭的闲适意境。" },
+                { question: "网师园里听秋声，", options: ["秋风吹过落叶轻", "天阶夜色凉如水", "银烛秋光冷画屏", "轻罗小扇扑流萤"], answer: 0, source: "《网师园》", appreciation: "描绘了网师园秋日的宁静氛围。" }
+            ],
+            medium: [
+                { question: "耦园住佳耦，", options: ["城曲筑诗城", "琴瑟和鸣处", "夫妻共白头", "园林结同心"], answer: 0, source: "《耦园》", appreciation: "体现了耦园的夫妻和谐主题。" },
+                { question: "艺圃虽小胜名园，", options: ["精致玲珑别有天", "小园香径独徘徊", "无可奈何花落去", "似曾相识燕归来"], answer: 0, source: "《艺圃》", appreciation: "赞美了艺圃的精致小巧。" },
+                { question: "环秀山庄假山奇，", options: ["仿佛置身万山中", "横看成岭侧成峰", "远近高低各不同", "不识庐山真面目"], answer: 0, source: "《环秀山庄》", appreciation: "描绘了环秀山庄假山的逼真效果。" }
+            ],
+            hard: [
+                { question: "退思园里思退隐，", options: ["清风明月最宜人", "采菊东篱下", "悠然见南山", "山气日夕佳"], answer: 0, source: "《退思园》", appreciation: "表达了退思园的隐逸主题。" },
+                { question: "怡园雅致冠吴中，", options: ["书画琴棋尽雅风", "山光水色共徘徊", "乱花渐欲迷人眼", "浅草才能没马蹄"], answer: 0, source: "《怡园》", appreciation: "赞美了怡园的雅致氛围。" }
+            ]
+        };
+
+
+
+        const stories = [
+            { title: "拙政园的由来", content: "明朝正德年间，官场黑暗，御史王献臣遭受诬陷，愤然辞官。他来到苏州，买下一块荒地，决心远离官场，过隐逸生活。王献臣认为，与其在官场中尔虞我诈，不如做一个拙朴之人，专注于园林之美。于是他将园子命名为'拙政园'，寓意'笨拙的人打理的园林'。在他的精心设计下，拙政园成为了苏州园林的典范，以其独特的布局和自然之美闻名于世。如今，拙政园已成为世界文化遗产，吸引着无数游客前来观赏。", audio: "明朝正德年间，官场黑暗，御史王献臣遭受诬陷，愤然辞官。他来到苏州，买下一块荒地，决心远离官场，过隐逸生活。王献臣认为，与其在官场中尔虞我诈，不如做一个拙朴之人，专注于园林之美。于是他将园子命名为'拙政园'，寓意'笨拙的人打理的园林'。在他的精心设计下，拙政园成为了苏州园林的典范，以其独特的布局和自然之美闻名于世。如今，拙政园已成为世界文化遗产，吸引着无数游客前来观赏。", audioFile: "音效/故事1：拙政园的由来.mp3" }, 
+            { title: "留园的变迁", content: "留园的历史可以追溯到明朝万历年间，最初名为'东园'，由太仆寺少卿徐泰时建造。到了清朝嘉庆年间，刘蓉峰购得此园，重新修葺，并改名为'寒碧山庄'，取其清新雅致之意。同治年间，常州人盛康买下此园，为了纪念祖先的功德，将其改名为'留园'，寓意'留传后世'。留园经历了多次易主和修缮，融合了不同时期的园林风格，最终成为苏州园林的杰出代表，被誉为'吴下名园之冠'。", audio: "留园的历史可以追溯到明朝万历年间，最初名为'东园'，由太仆寺少卿徐泰时建造。到了清朝嘉庆年间，刘蓉峰购得此园，重新修葺，并改名为'寒碧山庄'，取其清新雅致之意。同治年间，常州人盛康买下此园，为了纪念祖先的功德，将其改名为'留园'，寓意'留传后世'。留园经历了多次易主和修缮，融合了不同时期的园林风格，最终成为苏州园林的杰出代表，被誉为'吴下名园之冠'。", audioFile: "音效/故事2：留园的变迁.mp3" },
+            { title: "狮子林的传说", content: "元朝至正年间，天如禅师为了纪念他的师父中峰禅师，在苏州建造了一座园林。园中假山群由太湖石堆砌而成，这些石头形态各异，有的像狮子昂首，有的像狮子伏卧，仿佛一群狮子在聚会，因此得名'狮子林'。狮子林以其独特的假山群闻名，有'假山王国'的美誉。清朝乾隆皇帝六次南巡，每次都到狮子林游览，并留下了大量题字和诗篇，使得狮子林的名气更加远播。", audio: "元朝至正年间，天如禅师为了纪念他的师父中峰禅师，在苏州建造了一座园林。园中假山群由太湖石堆砌而成，这些石头形态各异，有的像狮子昂首，有的像狮子伏卧，仿佛一群狮子在聚会，因此得名'狮子林'。狮子林以其独特的假山群闻名，有'假山王国'的美誉。清朝乾隆皇帝六次南巡，每次都到狮子林游览，并留下了大量题字和诗篇，使得狮子林的名气更加远播。", audioFile: "音效/故事3：狮子林的传说.mp3" },
+            { title: "沧浪亭的历史", content: "北宋庆历年间，著名诗人苏舜钦因政治改革失败，被贬谪到苏州。他在苏州城南买下一块废弃的园地，花费四万钱进行修缮。苏舜钦想起《楚辞》中的名句'沧浪之水清兮，可以濯吾缨'，于是将园子命名为'沧浪亭'，表达了他洁身自好、超脱世俗的志向。沧浪亭是苏州现存最古老的园林之一，以其简洁古朴的风格和深厚的文化底蕴著称，成为苏州园林的重要代表。", audio: "北宋庆历年间，著名诗人苏舜钦因政治改革失败，被贬谪到苏州。他在苏州城南买下一块废弃的园地，花费四万钱进行修缮。苏舜钦想起《楚辞》中的名句'沧浪之水清兮，可以濯吾缨'，于是将园子命名为'沧浪亭'，表达了他洁身自好、超脱世俗的志向。沧浪亭是苏州现存最古老的园林之一，以其简洁古朴的风格和深厚的文化底蕴著称，成为苏州园林的重要代表。", audioFile: "音效/故事4：沧浪亭的历史.mp3" },
+            { title: "网师园的典故", content: "网师园的历史可以追溯到南宋时期，当时吏部侍郎史正志在此建造了'万卷堂'。到了清朝乾隆年间，光禄寺少卿宋宗元购得此园，他厌倦了官场的尔虞我诈，向往渔夫般的逍遥生活，于是将园子改名为'网师园'，寓意'渔夫的园子'。网师园虽然面积不大，但布局精巧，移步换景，是苏州园林中'小园极则'的典范。它以其精致的设计和浓厚的文化氛围，成为苏州园林的一颗璀璨明珠。", audio: "网师园的历史可以追溯到南宋时期，当时吏部侍郎史正志在此建造了'万卷堂'。到了清朝乾隆年间，光禄寺少卿宋宗元购得此园，他厌倦了官场的尔虞我诈，向往渔夫般的逍遥生活，于是将园子改名为'网师园'，寓意'渔夫的园子'。网师园虽然面积不大，但布局精巧，移步换景，是苏州园林中'小园极则'的典范。它以其精致的设计和浓厚的文化氛围，成为苏州园林的一颗璀璨明珠。", audioFile: "音效/故事5：网师园的典故.mp3" },
+            { title: "耦园的故事", content: "耦园始建于清朝雍正年间，由保宁知府陆锦建造。陆锦认为，夫妻之间应该像耕地的耦（一种两人协作的农具）一样，相互配合，共同生活。因此，他将园子命名为'耦园'，寓意夫妻和谐。耦园的设计独具匠心，东花园和西花园对称分布，就像一对恩爱的夫妻。这种设计不仅体现了中国传统的对称美学，也表达了园主对美满婚姻的向往。耦园以其独特的设计理念和优美的园林景观，成为苏州园林中的一道亮丽风景线。", audio: "耦园始建于清朝雍正年间，由保宁知府陆锦建造。陆锦认为，夫妻之间应该像耕地的耦（一种两人协作的农具）一样，相互配合，共同生活。因此，他将园子命名为'耦园'，寓意夫妻和谐。耦园的设计独具匠心，东花园和西花园对称分布，就像一对恩爱的夫妻。这种设计不仅体现了中国传统的对称美学，也表达了园主对美满婚姻的向往。耦园以其独特的设计理念和优美的园林景观，成为苏州园林中的一道亮丽风景线。", audioFile: "音效/故事6：耦园的故事.mp3" },
+            { title: "艺圃的历史", content: "艺圃始建于明朝嘉靖年间，由长洲县学教谕袁祖庚建造，当时名为'醉颖堂'。到了清朝顺治年间，礼部主事姜埰购得此园，将其改名为'艺圃'，寓意'园艺之圃'。艺圃的风格简约自然，以山水为主体，建筑点缀其间，就像一幅水墨画。它保留了明代园林的特色，是苏州保存最完好的明代园林之一。艺圃以其古朴典雅的风格和浓厚的文化底蕴，吸引着众多园林爱好者前来观赏。", audio: "艺圃始建于明朝嘉靖年间，由长洲县学教谕袁祖庚建造，当时名为'醉颖堂'。到了清朝顺治年间，礼部主事姜埰购得此园，将其改名为'艺圃'，寓意'园艺之圃'。艺圃的风格简约自然，以山水为主体，建筑点缀其间，就像一幅水墨画。它保留了明代园林的特色，是苏州保存最完好的明代园林之一。艺圃以其古朴典雅的风格和浓厚的文化底蕴，吸引着众多园林爱好者前来观赏。", audioFile: "音效/故事7：艺圃的历史.mp3" },
+            { title: "环秀山庄的假山", content: "环秀山庄以其精妙的假山而闻名，这座假山由清代叠石大师戈裕良设计建造。戈裕良采用了独创的'钩带法'，将太湖石巧妙地拼接在一起，形成了一座气势磅礴的假山。这座假山虽然是人工堆砌，但却自然逼真，仿佛是一座真正的山峰。站在假山上，你会感觉自己置身于真山之中，分不清是在园子里还是在野外。因此，环秀山庄的假山被誉为'假山之冠'，成为中国园林艺术的杰出代表。", audio: "环秀山庄以其精妙的假山而闻名，这座假山由清代叠石大师戈裕良设计建造。戈裕良采用了独创的'钩带法'，将太湖石巧妙地拼接在一起，形成了一座气势磅礴的假山。这座假山虽然是人工堆砌，但却自然逼真，仿佛是一座真正的山峰。站在假山上，你会感觉自己置身于真山之中，分不清是在园子里还是在野外。因此，环秀山庄的假山被誉为'假山之冠'，成为中国园林艺术的杰出代表。", audioFile: "音效/故事8：环秀山庄的假山.mp3" },
+            { title: "退思园的寓意", content: "退思园是清朝光绪年间，由曾任凤颍六泗兵备道的任兰生建造。任兰生因被弹劾罢官，回到老家吴江同里。他为了反思自己的过往，建造了这座园子，并命名为'退思园'，取自《左传》中的'进思尽忠，退思补过'。退思园的设计精巧独特，西宅东园，布局紧凑，就像一个浓缩的江南水乡。园中的建筑和景观都体现了园主的反思和对自然的向往。退思园以其独特的设计理念和优美的园林景观，成为江南园林的重要代表。", audio: "退思园是清朝光绪年间，由曾任凤颍六泗兵备道的任兰生建造。任兰生因被弹劾罢官，回到老家吴江同里。他为了反思自己的过往，建造了这座园子，并命名为'退思园'，取自《左传》中的'进思尽忠，退思补过'。退思园的设计精巧独特，西宅东园，布局紧凑，就像一个浓缩的江南水乡。园中的建筑和景观都体现了园主的反思和对自然的向往。退思园以其独特的设计理念和优美的园林景观，成为江南园林的重要代表。", audioFile: "音效/故事9：退思园的寓意.mp3" },
+            { title: "怡园的特色", content: "怡园是清朝光绪年间，由著名收藏家顾文彬建造。顾文彬酷爱书画文物，他将自己的收藏品陈列在园中，使怡园成为一座融合园林艺术和书画艺术的宝库。怡园的设计借鉴了苏州其他园林的优点，又融入了自己的特色，形成了独特的风格。园中有亭台楼阁、假山池沼，还有专门的书画陈列室。现在的怡园不仅是一处美丽的园林景观，也是一个展示中国传统文化的重要场所，游客在这里既能欣赏到园林之美，又能感受到艺术的熏陶。", audio: "怡园是清朝光绪年间，由著名收藏家顾文彬建造。顾文彬酷爱书画文物，他将自己的收藏品陈列在园中，使怡园成为一座融合园林艺术和书画艺术的宝库。怡园的设计借鉴了苏州其他园林的优点，又融入了自己的特色，形成了独特的风格。园中有亭台楼阁、假山池沼，还有专门的书画陈列室。现在的怡园不仅是一处美丽的园林景观，也是一个展示中国传统文化的重要场所，游客在这里既能欣赏到园林之美，又能感受到艺术的熏陶。", audioFile: "音效/故事10：怡园的特色.mp3" },
+            { title: "虎丘的传说", content: "虎丘位于苏州城西北，是苏州著名的风景名胜区。春秋时期，吴王阖闾死后葬在这里。据传说，下葬三天后，有一只白虎蹲在山上，因此得名'虎丘'。虎丘风景秀丽，有'吴中第一名胜'的美誉。山上有虎丘塔、剑池、千人石等著名景点，每一处都有动人的传说。虎丘塔是苏州的标志性建筑，已经有一千多年的历史。剑池据说是吴王阖闾的剑冢，藏有大量宝剑。虎丘以其深厚的历史文化底蕴和优美的自然风光，吸引着无数游客前来观光。", audio: "虎丘位于苏州城西北，是苏州著名的风景名胜区。春秋时期，吴王阖闾死后葬在这里。据传说，下葬三天后，有一只白虎蹲在山上，因此得名'虎丘'。虎丘风景秀丽，有'吴中第一名胜'的美誉。山上有虎丘塔、剑池、千人石等著名景点，每一处都有动人的传说。虎丘塔是苏州的标志性建筑，已经有一千多年的历史。剑池据说是吴王阖闾的剑冢，藏有大量宝剑。虎丘以其深厚的历史文化底蕴和优美的自然风光，吸引着无数游客前来观光。", audioFile: "音效/故事11：虎丘的传说.mp3" },
+            { title: "寒山寺的钟声", content: "寒山寺位于苏州城西的枫桥镇，始建于南朝梁代天监年间，初名'妙利普明塔院'。唐代贞观年间，高僧寒山、拾得来到这里，故更名为'寒山寺'。寒山寺本来只是一座普通的寺庙，直到唐代诗人张继写下《枫桥夜泊》一诗，其中'姑苏城外寒山寺，夜半钟声到客船'的名句，使寒山寺名扬天下。现在，寒山寺的钟声已经成为苏州的象征之一，每到新年，成千上万的人会来到这里聆听钟声，祈求平安幸福。寒山寺以其悠久的历史和深厚的文化底蕴，成为苏州重要的佛教圣地和旅游景点。", audio: "寒山寺位于苏州城西的枫桥镇，始建于南朝梁代天监年间，初名'妙利普明塔院'。唐代贞观年间，高僧寒山、拾得来到这里，故更名为'寒山寺'。寒山寺本来只是一座普通的寺庙，直到唐代诗人张继写下《枫桥夜泊》一诗，其中'姑苏城外寒山寺，夜半钟声到客船'的名句，使寒山寺名扬天下。现在，寒山寺的钟声已经成为苏州的象征之一，每到新年，成千上万的人会来到这里聆听钟声，祈求平安幸福。寒山寺以其悠久的历史和深厚的文化底蕴，成为苏州重要的佛教圣地和旅游景点。", audioFile: "音效/故事12：寒山寺的钟声.mp3" },
+            { title: "盘门的历史", content: "盘门是苏州古城的八门之一，始建于春秋时期吴王阖闾元年，是中国现存最古老的水陆城门。盘门由陆门和水门组成，陆门有内外两重，中间为瓮城；水门也有内外两重，是古代苏州城的重要防御设施。盘门见证了苏州几千年的历史变迁，是苏州古城的重要象征。现在的盘门景区包括盘门城楼、瑞光塔、吴门桥等景点。站在盘门城楼上，你可以俯瞰苏州古城的风貌，仿佛穿越回古代，感受苏州的前世今生。盘门以其悠久的历史和独特的建筑风格，成为苏州重要的历史文化遗产。", audio: "盘门是苏州古城的八门之一，始建于春秋时期吴王阖闾元年，是中国现存最古老的水陆城门。盘门由陆门和水门组成，陆门有内外两重，中间为瓮城；水门也有内外两重，是古代苏州城的重要防御设施。盘门见证了苏州几千年的历史变迁，是苏州古城的重要象征。现在的盘门景区包括盘门城楼、瑞光塔、吴门桥等景点。站在盘门城楼上，你可以俯瞰苏州古城的风貌，仿佛穿越回古代，感受苏州的前世今生。盘门以其悠久的历史和独特的建筑风格，成为苏州重要的历史文化遗产。", audioFile: "音效/故事13：盘门的历史.mp3" },
+            { title: "平江路的变迁", content: "平江路位于苏州古城东部，始建于宋代，因傍近平江而得名。它是苏州保存最完好的历史文化街区之一，至今已有上千年的历史。平江路两侧保存着大量明清时期的建筑，粉墙黛瓦，小桥流水，呈现出典型的江南水乡风光。这里有许多历史悠久的店铺和客栈，还有苏州特色的小吃和手工艺品。近年来，平江路成为苏州最热门的旅游景点之一，吸引着来自世界各地的游客。走在平江路上，你会感受到浓厚的历史氛围和江南水乡的独特魅力。", audio: "平江路位于苏州古城东部，始建于宋代，因傍近平江而得名。它是苏州保存最完好的历史文化街区之一，至今已有上千年的历史。平江路两侧保存着大量明清时期的建筑，粉墙黛瓦，小桥流水，呈现出典型的江南水乡风光。这里有许多历史悠久的店铺和客栈，还有苏州特色的小吃和手工艺品。近年来，平江路成为苏州最热门的旅游景点之一，吸引着来自世界各地的游客。走在平江路上，你会感受到浓厚的历史氛围和江南水乡的独特魅力。", audioFile: "音效/故事14：平江路的变迁.mp3" },
+            { title: "山塘街的故事", content: "山塘街位于苏州古城西北部，是唐代大诗人白居易任苏州刺史时修建的。白居易觉得苏州城到虎丘的交通不便，于是组织人力开挖河道，修建道路，将苏州城和虎丘连接起来。这条街全长七里，因此又叫'七里山塘'。山塘街是苏州著名的历史文化街区，保存着大量明清时期的建筑和古迹。街旁店铺林立，有许多苏州特色的小吃和手工艺品。走在山塘街上，你可以感受到浓厚的历史氛围和江南水乡的独特魅力。山塘街以其悠久的历史和优美的风光，成为苏州重要的旅游景点。", audio: "山塘街位于苏州古城西北部，是唐代大诗人白居易任苏州刺史时修建的。白居易觉得苏州城到虎丘的交通不便，于是组织人力开挖河道，修建道路，将苏州城和虎丘连接起来。这条街全长七里，因此又叫'七里山塘'。山塘街是苏州著名的历史文化街区，保存着大量明清时期的建筑和古迹。街旁店铺林立，有许多苏州特色的小吃和手工艺品。走在山塘街上，你可以感受到浓厚的历史氛围和江南水乡的独特魅力。山塘街以其悠久的历史和优美的风光，成为苏州重要的旅游景点。", audioFile: "音效/故事15：山塘街的故事.mp3" }
+        ];
+
+        const poems = [
+            { title: "拙政园", author: "唐寅", dynasty: "明代", content: "拙政园里荷花香，满池荷叶碧苍苍。清风徐来波荡漾，疑是瑶池落人间。", annotation: "唐寅，字伯虎，明代著名书画家、文学家。" },
+            { title: "留园", author: "文徵明", dynasty: "明代", content: "留园奇石冠江南，峰回路转见桃源。曲径通幽处，禅房花木深。", annotation: "文徵明，明代著名书画家、文学家，吴门画派代表人物。" },
+            { title: "狮子林", author: "倪瓒", dynasty: "元代", content: "狮子林里石嶙峋，仿佛群狮聚山林。太湖石上生苔藓，古木参天蔽日阴。", annotation: "倪瓒，元代著名画家、诗人，元四家之一。" },
+            { title: "沧浪亭", author: "苏舜钦", dynasty: "北宋", content: "沧浪亭外水悠悠，清风明月任去留。独坐幽篁里，弹琴复长啸。", annotation: "苏舜钦，北宋著名诗人，沧浪亭的建造者。" },
+            { title: "网师园", author: "张岱", dynasty: "明代", content: "网师园里听秋声，秋风吹过落叶轻。夜深人静时，唯有虫鸣伴孤灯。", annotation: "张岱，明代著名文学家、史学家。" },
+            { title: "耦园", author: "顾太清", dynasty: "清代", content: "耦园住佳耦，城曲筑诗城。夫妻同携手，漫步园林中。", annotation: "顾太清，清代著名女词人。" },
+            { title: "艺圃", author: "袁枚", dynasty: "清代", content: "艺圃虽小胜名园，精致玲珑别有天。小园香径独徘徊，似曾相识燕归来。", annotation: "袁枚，清代著名诗人、散文家。" },
+            { title: "环秀山庄", author: "戈裕良", dynasty: "清代", content: "环秀山庄假山奇，仿佛置身万山中。横看成岭侧成峰，远近高低各不同。", annotation: "戈裕良，清代著名叠石大师。" },
+            { title: "退思园", author: "任兰生", dynasty: "清代", content: "退思园里思退隐，清风明月最宜人。采菊东篱下，悠然见南山。", annotation: "任兰生，退思园的建造者。" },
+            { title: "怡园", author: "顾文彬", dynasty: "清代", content: "怡园雅致冠吴中，书画琴棋尽雅风。山光水色共徘徊，乱花渐欲迷人眼。", annotation: "顾文彬，怡园的建造者，著名收藏家。" }
+        ];
+
+        // 全局变量
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let audioContext = null;
+        let speechSynthesis = window.speechSynthesis;
+        let fallingElements = [];
+        let music = null;
+        let isMusicPlaying = false;
+        let currentSeason = 'spring'; // 默认春季
+        let musicInitialized = false; // 新增：音乐初始化标志
+        let musicAutoPlayAttempted = false; // 新增：记录是否已尝试自动播放
+        
+        // 四季飘落元素图片
+        const seasonImages = {
+            spring: '背景图/桃花.png',
+            summer: '背景图/荷花.png',
+            autumn: '背景图/红枫叶.png',
+            winter: '背景图/雪花.png'
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                // 启动引导页
+                setTimeout(() => {
+                    try {
+                        document.getElementById('start-btn').classList.remove('hidden');
+                        const loadingElement = document.querySelector('.window-loading');
+                        if (loadingElement) {
+                            loadingElement.classList.add('hidden');
+                        }
+                    } catch (error) {
+                        console.error('启动引导页错误:', error);
+                    }
+                }, 3000);
+
+                // 绑定事件
+                try {
+                    const startBtn = document.getElementById('start-btn');
+                    if (startBtn) {
+                        startBtn.addEventListener('click', startGame);
+                    }
+                    
+
+                    
+                    const downloadBadgeBtn = document.getElementById('download-badge');
+                    if (downloadBadgeBtn) {
+                        downloadBadgeBtn.addEventListener('click', downloadBadge);
+                    }
+                    
+                    const closeUnlockModalBtn = document.getElementById('close-unlock-modal');
+                    if (closeUnlockModalBtn) {
+                        closeUnlockModalBtn.addEventListener('click', closeUnlockModal);
+                    }
+                    
+                    const closeStoryModalBtn = document.getElementById('close-story-modal');
+                    if (closeStoryModalBtn) {
+                        closeStoryModalBtn.addEventListener('click', closeStoryModal);
+                    }
+                    
+                    const poemSearch = document.getElementById('poem-search');
+                    if (poemSearch) {
+                        poemSearch.addEventListener('input', searchPoems);
+                    }
+                    
+                    // 回到顶部按钮
+                    const backToTopBtn = document.getElementById('back-to-top');
+                    if (backToTopBtn) {
+                        backToTopBtn.addEventListener('click', function() {
+                            window.scrollTo({
+                                top: 0,
+                                behavior: 'smooth'
+                            });
+                        });
+                    }
+                } catch (error) {
+                    console.error('绑定事件错误:', error);
+                }
+
+                // 导航按钮
+                try {
+                    const navBtns = document.querySelectorAll('.nav-btn');
+                    if (navBtns.length > 0) {
+                        navBtns.forEach(btn => {
+                            btn.addEventListener('click', function() {
+                                const target = this.getAttribute('data-target');
+                                showSection(target);
+
+                            });
+                        });
+                    }
+                } catch (error) {
+                    console.error('导航按钮绑定错误:', error);
+                }
+
+                // 知识库标签
+                try {
+                    const knowledgeTabs = document.querySelectorAll('#knowledge-tabs a');
+                    if (knowledgeTabs.length > 0) {
+                        knowledgeTabs.forEach(tab => {
+                            tab.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                const tabId = this.getAttribute('data-tab');
+                                switchTab(tabId);
+                            });
+                        });
+                    }
+                } catch (error) {
+                    console.error('知识库标签绑定错误:', error);
+                }
+
+                // 加载历史典故
+                try {
+                    loadStories();
+                } catch (error) {
+                    console.error('加载历史典故错误:', error);
+                }
+
+                // 加载诗词
+                try {
+                    loadPoems();
+                } catch (error) {
+                    console.error('加载诗词错误:', error);
+                }
+
+                // 滚动事件监听，控制回到顶部按钮显示
+                try {
+                    window.addEventListener('scroll', function() {
+                        const backToTopBtn = document.getElementById('back-to-top');
+                        if (backToTopBtn) {
+                            if (window.scrollY > 300) {
+                                backToTopBtn.classList.remove('hidden');
+                            } else {
+                                backToTopBtn.classList.add('hidden');
+                            }
+                        }
+                    });
+                } catch (error) {
+                    console.error('滚动事件监听错误:', error);
+                }
+                
+                // 窗口大小变化事件监听，调整季节选择容器宽度
+                try {
+                    window.addEventListener('resize', function() {
+                        const containers = document.querySelectorAll('.season-container');
+                        containers.forEach(container => {
+                            if (window.innerWidth < 640) {
+                                // 移动端，缩小宽度
+                                container.style.width = '80px';
+                            } else {
+                                // 桌面端，恢复原始宽度
+                                container.style.width = '';
+                            }
+                        });
+                    });
+                } catch (error) {
+                    console.error('窗口大小变化事件监听错误:', error);
+                }
+
+
+                
+                // 初始化四季飘落动画
+                try {
+                    initFallingElements();
+                } catch (error) {
+                    console.error('初始化飘落动画错误:', error);
+                }
+                
+                // 初始化音乐控制
+                try {
+                    initMusicControl();
+                } catch (error) {
+                    console.error('初始化音乐控制错误:', error);
+                }
+                
+                // 初始化四季选择
+                try {
+                    initSeasonSelection();
+                } catch (error) {
+                    console.error('初始化四季选择错误:', error);
+                }
+                
+                // 初始化季节选择切换功能
+                try {
+                    initSeasonToggle();
+                } catch (error) {
+                    console.error('初始化季节选择切换功能错误:', error);
+                }
+                
+                // 预加载音效
+                try {
+                    preloadSounds();
+                } catch (error) {
+                    console.error('预加载音效错误:', error);
+                }
+                
+                // 初始化AI助手
+                try {
+                    initAIAssistant();
+                } catch (error) {
+                    console.error('初始化AI助手错误:', error);
+                }
+            } catch (error) {
+                console.error('初始化错误:', error);
+            }
+        });
+
+        // 启动游戏
+        function startGame() {
+            document.getElementById('splash-screen').classList.add('hidden');
+            document.getElementById('poetry-game').classList.remove('hidden');
+            document.getElementById('navigation').classList.remove('hidden');
+            
+            // 生成题目
+            generateQuestions();
+            showQuestion();
+        }
+
+        // 生成题目
+        function generateQuestions() {
+            currentQuestions = [];
+            
+            // 随机选择题目
+            const easyQuestions = [...poetryQuestions.easy].sort(() => Math.random() - 0.5).slice(0, 5);
+            const mediumQuestions = [...poetryQuestions.medium].sort(() => Math.random() - 0.5).slice(0, 3);
+            const hardQuestions = [...poetryQuestions.hard].sort(() => Math.random() - 0.5).slice(0, 2);
+            
+            currentQuestions = [...easyQuestions, ...mediumQuestions, ...hardQuestions].sort(() => Math.random() - 0.5);
+        }
+
+        // 显示题目
+        function showQuestion() {
+            if (currentQuestionIndex < currentQuestions.length) {
+                const question = currentQuestions[currentQuestionIndex];
+                document.getElementById('question-text').textContent = question.question;
+                
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'btn-secondary px-4 py-3 rounded-lg text-left';
+                    button.textContent = option;
+                    button.addEventListener('click', () => checkAnswer(index, question));
+                    optionsContainer.appendChild(button);
+                });
+                
+                // 更新进度条
+                const progress = ((currentQuestionIndex) / currentQuestions.length) * 100;
+                document.getElementById('progress-fill').style.width = progress + '%';
+                
+                // 隐藏反馈
+                document.getElementById('feedback-container').classList.add('hidden');
+            } else {
+                showResult();
+            }
+        }
+
+        // 检查答案
+        function checkAnswer(selectedIndex, question) {
+            const feedbackContainer = document.getElementById('feedback-container');
+            const feedbackMessage = document.getElementById('feedback-message');
+            
+            if (selectedIndex === question.answer) {
+                score++;
+                feedbackMessage.textContent = '答对了！';
+                feedbackMessage.className = 'text-center py-4 rounded-sm';
+                feedbackMessage.style.cssText = 'background: var(--bg-warm); color: var(--primary-color); border: 1px solid var(--border-color);';
+                playCorrectSound();
+            } else {
+                feedbackMessage.textContent = `答错了！正确答案是：${question.options[question.answer]}。出处：${question.source}。赏析：${question.appreciation}`;
+                feedbackMessage.className = 'text-center py-4 rounded-sm';
+                feedbackMessage.style.cssText = 'background: rgba(139,37,0,0.1); color: var(--primary-color); border: 1px solid var(--primary-color);';
+                playIncorrectSound();
+            }
+            
+            feedbackContainer.classList.remove('hidden');
+            
+            // 保存进度
+            saveProgress();
+            
+            // 延迟显示下一题
+            setTimeout(() => {
+                currentQuestionIndex++;
+                showQuestion();
+            }, 2000);
+        }
+
+        // 显示结果
+        function showResult() {
+            const feedbackContainer = document.getElementById('feedback-container');
+            const feedbackMessage = document.getElementById('feedback-message');
+            
+            const accuracy = Math.round((score / currentQuestions.length) * 100);
+            
+            if (score >= 6) {
+                feedbackMessage.textContent = `恭喜！您答对了 ${score} 题，正确率 ${accuracy}%。`;
+                feedbackMessage.className = 'text-center py-4 rounded-lg bg-[var(--bg-warm)] text-[var(--primary-color)]';
+                
+
+                
+                // 显示解锁提示
+                setTimeout(() => {
+                    document.getElementById('unlock-modal').classList.remove('hidden');
+                }, 1000);
+            } else {
+                feedbackMessage.textContent = `很遗憾，您答对了 ${score} 题，正确率 ${accuracy}%。请重新闯关！`;
+                feedbackMessage.className = 'text-center py-4 rounded-lg bg-yellow-100 text-yellow-700';
+                
+                // 重置游戏
+                setTimeout(() => {
+                    resetGame();
+                }, 2000);
+            }
+            
+            feedbackContainer.classList.remove('hidden');
+        }
+
+        // 重置游戏
+        function resetGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            generateQuestions();
+            showQuestion();
+        }
+
+        // 保存进度
+        function saveProgress() {
+            localStorage.setItem('currentQuestionIndex', currentQuestionIndex);
+            localStorage.setItem('score', score);
+            localStorage.setItem('currentQuestions', JSON.stringify(currentQuestions));
+        }
+
+
+
+        // 显示指定 section
+        function showSection(sectionId) {
+            // 隐藏所有 section
+            document.querySelectorAll('#poetry-game, #knowledge-base').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // 显示目标 section
+            document.getElementById(sectionId).classList.remove('hidden');
+        }
+
+        // 切换知识库标签
+        function switchTab(tabId) {
+            // 更新标签状态
+            document.querySelectorAll('#knowledge-tabs a').forEach(tab => {
+                tab.classList.remove('tab-active');
+            });
+            document.querySelector(`#knowledge-tabs a[data-tab="${tabId}"]`).classList.add('tab-active');
+            
+            // 隐藏所有内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // 显示目标内容
+            document.getElementById(`${tabId}-tab`).classList.remove('hidden');
+        }
+
+        // 加载历史典故
+        function loadStories() {
+            try {
+                const storiesContainer = document.querySelector('#stories-tab .grid');
+                if (storiesContainer) {
+                    storiesContainer.innerHTML = '';
+                    
+                    stories.forEach(story => {
+                        try {
+                            const card = document.createElement('div');
+                            card.className = 'card p-4 rounded-sm';
+                            // 转义单引号，避免与onclick属性冲突
+                            const title = story.title.replace(/'/g, "\\'");
+                            const content = story.content.replace(/'/g, "\\'");
+                            const audio = story.audio.replace(/'/g, "\\'");
+                            const audioFile = story.audioFile ? story.audioFile.replace(/'/g, "\\'") : '';
+                            card.innerHTML = `
+                                <h3 class="text-lg font-medium mb-2">${story.title}</h3>
+                                <p class="text-sm text-gray-600 truncate">${story.content}</p>
+                                <button class="btn-secondary px-3 py-1 rounded-lg text-sm mt-3" onclick="showStoryDetail('${title}', '${content}', '${audio}', '${audioFile}')">查看详情</button>
+                            `;
+                            storiesContainer.appendChild(card);
+                        } catch (error) {
+                            console.error('创建故事卡片错误:', error);
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('加载历史典故错误:', error);
+            }
+        }
+
+        // 全局变量存储语音实例和相关状态
+        let speechInstance = null;
+        let audioElement = null;
+        let currentAudioText = '';
+        let currentAudioFile = '';
+        let isPlaying = false;
+        let startTime = 0;
+        let duration = 0;
+        let progressInterval = null;
+        
+        // 显示典故详情
+        window.showStoryDetail = function(title, content, audio, audioFile) {
+            try {
+                const storyTitle = document.getElementById('story-title');
+                const storyContent = document.getElementById('story-content');
+                const storyModal = document.getElementById('story-modal');
+                
+                if (storyTitle && storyContent && storyModal) {
+                    // 反转义单引号
+                    storyTitle.textContent = title.replace(/\\'/g, "'");
+                    storyContent.textContent = content.replace(/\\'/g, "'");
+                    currentAudioText = audio.replace(/\\'/g, "'");
+                    currentAudioFile = audioFile ? audioFile.replace(/\\'/g, "'") : '';
+                    
+                    // 重置音频状态
+                    resetAudioState();
+                    
+                    // 显示弹窗
+                    storyModal.classList.remove('hidden');
+                    
+                    // 绑定音频控制事件
+                    bindAudioControls();
+                } else {
+                    console.error('典故详情弹窗元素不存在');
+                }
+            } catch (error) {
+                console.error('显示典故详情错误:', error);
+            }
+        };
+        
+        // 绑定音频控制事件
+        function bindAudioControls() {
+            const playBtn = document.getElementById('play-audio');
+            const progressBar = document.getElementById('audio-progress');
+            const volumeControl = document.getElementById('audio-volume');
+            
+            if (playBtn) {
+                playBtn.addEventListener('click', toggleAudio);
+            }
+            
+            if (progressBar) {
+                progressBar.addEventListener('input', function() {
+                    if (currentAudioFile && audioElement) {
+                        // 本地音频文件
+                        const progress = this.value / 100;
+                        const targetTime = audioElement.duration * progress;
+                        audioElement.currentTime = targetTime;
+                    } else if (speechInstance) {
+                        // 语音合成
+                        // 计算要跳转到的位置（简化处理）
+                        const progress = this.value / 100;
+                        const textLength = currentAudioText.length;
+                        const targetIndex = Math.floor(textLength * progress);
+                        
+                        // 停止当前播放
+                        speechInstance.cancel();
+                        
+                        // 从指定位置开始播放
+                        const textToPlay = currentAudioText.substring(targetIndex);
+                        speechInstance = new SpeechSynthesisUtterance(textToPlay);
+                        setupSpeechInstance();
+                        speechSynthesis.speak(speechInstance);
+                        isPlaying = true;
+                        updatePlayButton();
+                    }
+                });
+            }
+            
+            if (volumeControl) {
+                volumeControl.addEventListener('input', function() {
+                    const volume = this.value / 100;
+                    if (currentAudioFile && audioElement) {
+                        // 本地音频文件
+                        audioElement.volume = volume;
+                    } else if (speechInstance) {
+                        // 语音合成
+                        speechInstance.volume = volume;
+                    }
+                });
+            }
+        }
+        
+        // 重置音频状态
+        function resetAudioState() {
+            // 停止当前播放
+            if (speechInstance) {
+                speechInstance.cancel();
+                speechInstance = null;
+            }
+            
+            if (audioElement) {
+                audioElement.pause();
+                audioElement = null;
+            }
+            
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+            
+            isPlaying = false;
+            startTime = 0;
+            duration = 0;
+            
+            // 重置UI
+            const progressBar = document.getElementById('audio-progress');
+            const timeDisplay = document.getElementById('audio-time');
+            if (progressBar) progressBar.value = 0;
+            if (timeDisplay) timeDisplay.textContent = '0:00 / 0:00';
+            
+            updatePlayButton();
+        }
+        
+        // 切换音频播放/暂停
+        function toggleAudio() {
+            if (isPlaying) {
+                // 暂停
+                if (currentAudioFile) {
+                    // 暂停本地音频文件
+                    if (audioElement) {
+                        audioElement.pause();
+                    }
+                } else {
+                    // 暂停语音合成
+                    if ('speechSynthesis' in window) {
+                        speechSynthesis.pause();
+                    }
+                }
+                isPlaying = false;
+                if (progressInterval) {
+                    clearInterval(progressInterval);
+                    progressInterval = null;
+                }
+            } else {
+                // 开始播放
+                if (currentAudioFile) {
+                    // 播放本地音频文件
+                    playLocalAudio();
+                } else {
+                    // 播放语音合成
+                    playSpeechSynthesis();
+                }
+            }
+            
+            updatePlayButton();
+        }
+        
+        // 播放本地音频文件
+        function playLocalAudio() {
+            try {
+                // 显示加载状态
+                const loadingElement = document.getElementById('audio-loading');
+                if (loadingElement) {
+                    loadingElement.classList.remove('hidden');
+                }
+                
+                // 确保使用正确的路径格式
+                let audioPath = currentAudioFile;
+                if (audioPath && !audioPath.startsWith('./') && !audioPath.startsWith('/') && !audioPath.includes('://')) {
+                    audioPath = './' + audioPath;
+                }
+                
+                console.log('开始播放本地音频文件:', audioPath);
+                // 创建音频元素
+                audioElement = new Audio(audioPath);
+                console.log('音频元素创建成功:', audioElement);
+                
+                // 设置初始音量
+                const volumeControl = document.getElementById('audio-volume');
+                if (volumeControl) {
+                    audioElement.volume = volumeControl.value / 100;
+                }
+                
+                // 设置事件监听
+                audioElement.onloadedmetadata = function() {
+                    console.log('音频元数据加载成功，时长:', audioElement.duration);
+                    duration = audioElement.duration * 1000;
+                    updateProgress();
+                    // 隐藏加载状态
+                    if (loadingElement) {
+                        loadingElement.classList.add('hidden');
+                    }
+                };
+                
+                audioElement.onended = function() {
+                    console.log('音频播放结束');
+                    isPlaying = false;
+                    if (progressInterval) {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                    }
+                    updatePlayButton();
+                };
+                
+                audioElement.onerror = function(event) {
+                    console.error('音频播放错误:', event);
+                    console.error('错误代码:', event.target.error.code);
+                    console.error('错误信息:', event.target.error.message);
+                    console.error('音频路径:', audioPath);
+                    // 隐藏加载状态
+                    if (loadingElement) {
+                        loadingElement.classList.add('hidden');
+                    }
+                    alert('音频文件播放失败，请检查文件路径是否正确: ' + audioPath);
+                    isPlaying = false;
+                    updatePlayButton();
+                };
+                
+                // 开始播放
+                console.log('开始播放音频');
+                audioElement.play().then(function() {
+                    console.log('音频播放成功');
+                    startTime = Date.now();
+                    isPlaying = true;
+                    
+                    // 更新进度条
+                    updateProgress();
+                }).catch(function(error) {
+                    console.error('音频播放失败:', error);
+                    // 隐藏加载状态
+                    if (loadingElement) {
+                        loadingElement.classList.add('hidden');
+                    }
+                    // 移动设备上可能需要用户交互，尝试使用用户交互上下文
+                    alert('音频播放需要用户交互，请点击确定后再次尝试播放');
+                    isPlaying = false;
+                    updatePlayButton();
+                });
+            } catch (error) {
+                console.error('音频播放错误:', error);
+                // 隐藏加载状态
+                const loadingElement = document.getElementById('audio-loading');
+                if (loadingElement) {
+                    loadingElement.classList.add('hidden');
+                }
+                alert('音频播放失败，请检查浏览器设置');
+                isPlaying = false;
+                updatePlayButton();
+            }
+        }
+        
+        // 播放语音合成
+        function playSpeechSynthesis() {
+            // 检查浏览器是否支持Web Speech API
+            if (!('speechSynthesis' in window)) {
+                alert('您的浏览器不支持语音合成功能，请使用Chrome、Firefox或Edge浏览器');
+                return;
+            }
+            
+            // 检查是否有可用的语音合成引擎
+            const voices = speechSynthesis.getVoices();
+            if (voices.length === 0) {
+                // 尝试获取语音列表
+                speechSynthesis.onvoiceschanged = function() {
+                    const updatedVoices = speechSynthesis.getVoices();
+                    if (updatedVoices.length === 0) {
+                        alert('您的系统没有可用的语音合成引擎，请检查系统语音设置');
+                        return;
+                    }
+                    startSpeechSynthesis();
+                };
+                // 触发语音列表更新
+                speechSynthesis.getVoices();
+            } else {
+                startSpeechSynthesis();
+            }
+        }
+        
+        // 开始语音合成
+        function startSpeechSynthesis() {
+            try {
+                if (!speechInstance) {
+                    // 初始化语音实例
+                    speechInstance = new SpeechSynthesisUtterance(currentAudioText);
+                    setupSpeechInstance();
+                }
+                
+                if (speechSynthesis.paused) {
+                    // 恢复播放
+                    speechSynthesis.resume();
+                } else {
+                    // 开始播放
+                    speechSynthesis.speak(speechInstance);
+                    startTime = Date.now();
+                    // 估算时长（按中文语速：每分钟180字）
+                    duration = (currentAudioText.length / 180) * 60 * 1000;
+                    
+                    // 更新进度条
+                    updateProgress();
+                }
+                
+                isPlaying = true;
+            } catch (error) {
+                console.error('音频播放错误:', error);
+                alert('音频播放失败，请检查浏览器设置或系统语音配置');
+                isPlaying = false;
+                updatePlayButton();
+            }
+        }
+        
+        // 设置语音实例
+        function setupSpeechInstance() {
+            if (speechInstance) {
+                // 设置语音参数
+                speechInstance.lang = 'zh-CN';
+                speechInstance.rate = 0.9; // 语速稍慢，更清晰
+                speechInstance.pitch = 1; // 音调
+                speechInstance.volume = 1; // 音量
+                
+                // 选择合适的中文语音
+                const voices = speechSynthesis.getVoices();
+                const chineseVoices = voices.filter(voice => 
+                    voice.lang === 'zh-CN' || voice.lang === 'zh' || voice.name.includes('Chinese')
+                );
+                
+                if (chineseVoices.length > 0) {
+                    speechInstance.voice = chineseVoices[0];
+                }
+                
+                // 监听事件
+                speechInstance.onend = function() {
+                    isPlaying = false;
+                    if (progressInterval) {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                    }
+                    updatePlayButton();
+                };
+                
+                speechInstance.onerror = function(event) {
+                    console.error('语音播放错误:', event);
+                    isPlaying = false;
+                    updatePlayButton();
+                };
+                
+                speechInstance.onstart = function() {
+                    console.log('语音播放开始');
+                };
+                
+                speechInstance.onpause = function() {
+                    console.log('语音播放暂停');
+                };
+                
+                speechInstance.onresume = function() {
+                    console.log('语音播放恢复');
+                };
+            }
+        }
+        
+        // 更新播放按钮状态
+        function updatePlayButton() {
+            const playBtn = document.getElementById('play-audio');
+            if (playBtn) {
+                if (isPlaying) {
+                    playBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    `;
+                } else {
+                    playBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    `;
+                }
+            }
+        }
+        
+        // 更新音频进度
+        function updateProgress() {
+            const progressBar = document.getElementById('audio-progress');
+            const timeDisplay = document.getElementById('audio-time');
+            
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+            
+            progressInterval = setInterval(function() {
+                if (!isPlaying) return;
+                
+                let currentTime, progress;
+                
+                if (currentAudioFile && audioElement) {
+                    // 本地音频文件
+                    currentTime = audioElement.currentTime * 1000;
+                    duration = audioElement.duration * 1000;
+                    progress = Math.min((currentTime / duration) * 100, 100);
+                } else {
+                    // 语音合成
+                    currentTime = Date.now() - startTime;
+                    progress = Math.min((currentTime / duration) * 100, 100);
+                }
+                
+                if (progressBar) progressBar.value = progress;
+                
+                if (timeDisplay) {
+                    const currentMinutes = Math.floor(currentTime / 60000);
+                    const currentSeconds = Math.floor((currentTime % 60000) / 1000);
+                    const totalMinutes = Math.floor(duration / 60000);
+                    const totalSeconds = Math.floor((duration % 60000) / 1000);
+                    
+                    timeDisplay.textContent = `${currentMinutes}:${currentSeconds.toString().padStart(2, '0')} / ${totalMinutes}:${totalSeconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        // 关闭典故详情
+        window.closeStoryModal = function() {
+            // 停止音频播放
+            if (speechInstance) {
+                speechInstance.cancel();
+                speechInstance = null;
+            }
+            
+            if (audioElement) {
+                audioElement.pause();
+                audioElement = null;
+            }
+            
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+            
+            // 重置状态
+            isPlaying = false;
+            startTime = 0;
+            duration = 0;
+            
+            // 关闭弹窗
+            document.getElementById('story-modal').classList.add('hidden');
+        };
+
+        // 加载诗词
+        function loadPoems() {
+            const poemsContainer = document.getElementById('poem-list');
+            poemsContainer.innerHTML = '';
+            
+            poems.forEach(poem => {
+                const card = document.createElement('div');
+                card.className = 'card p-4 rounded-sm';
+                card.innerHTML = `
+                    <h3 class="text-lg font-medium mb-1">${poem.title}</h3>
+                    <p class="text-sm text-gray-600 mb-2">${poem.author} - ${poem.dynasty}</p>
+                    <p class="text-sm mb-2">${poem.content}</p>
+                    <p class="text-xs text-gray-500">${poem.annotation}</p>
+                    <button class="btn-secondary px-3 py-1 rounded-lg text-sm mt-3" onclick="playPoemAudio('${poem.title}', '${poem.content}')">播放朗诵</button>
+                `;
+                poemsContainer.appendChild(card);
+            });
+        }
+
+        // 搜索诗词
+        function searchPoems() {
+            const searchTerm = document.getElementById('poem-search').value.toLowerCase();
+            const poemsContainer = document.getElementById('poem-list');
+            poemsContainer.innerHTML = '';
+            
+            const filteredPoems = poems.filter(poem => 
+                poem.title.toLowerCase().includes(searchTerm) ||
+                poem.author.toLowerCase().includes(searchTerm) ||
+                poem.content.toLowerCase().includes(searchTerm)
+            );
+            
+            filteredPoems.forEach(poem => {
+                const card = document.createElement('div');
+                card.className = 'card p-4 rounded-sm';
+                card.innerHTML = `
+                    <h3 class="text-lg font-medium mb-1">${poem.title}</h3>
+                    <p class="text-sm text-gray-600 mb-2">${poem.author} - ${poem.dynasty}</p>
+                    <p class="text-sm mb-2">${poem.content}</p>
+                    <p class="text-xs text-gray-500">${poem.annotation}</p>
+                    <button class="btn-secondary px-3 py-1 rounded-lg text-sm mt-3" onclick="playPoemAudio('${poem.title}', '${poem.content}')">播放朗诵</button>
+                `;
+                poemsContainer.appendChild(card);
+            });
+        }
+
+
+
+
+
+
+
+
+
+
+
+        // 音效对象
+        let correctSound = null;
+        let incorrectSound = null;
+        
+        // 预加载音效
+        function preloadSounds() {
+            try {
+                // 使用相对路径，确保在云服务器上能正确加载
+                const basePath = './';
+                correctSound = new Audio(basePath + '音效/牌没有问题.mp3');
+                incorrectSound = new Audio(basePath + '音效/我要验牌.mp3');
+                
+                // 设置音量
+                correctSound.volume = 0.5;
+                incorrectSound.volume = 0.5;
+                
+                // 预加载
+                correctSound.load();
+                incorrectSound.load();
+                
+                console.log('音效预加载成功:', basePath + '音效/牌没有问题.mp3', basePath + '音效/我要验牌.mp3');
+            } catch (error) {
+                console.error('预加载音效错误:', error);
+            }
+        }
+        
+        // 播放正确音效
+        function playCorrectSound() {
+            try {
+                if (correctSound) {
+                    correctSound.currentTime = 0;
+                    correctSound.play().catch(error => {
+                        console.error('播放正确音效错误:', error);
+                        // 移动设备上可能需要用户交互
+                        if (error.name === 'NotAllowedError' || error.name === 'NotSupportedError') {
+                            console.log('需要用户交互才能播放音效');
+                            // 尝试创建新的音频实例
+                            const newSound = new Audio('音效/牌没有问题.mp3');
+                            newSound.volume = 0.5;
+                            newSound.play().catch(err => {
+                                console.error('二次尝试播放正确音效失败:', err);
+                            });
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('播放正确音效错误:', error);
+            }
+        }
+        
+        // 播放错误音效
+        function playIncorrectSound() {
+            try {
+                if (incorrectSound) {
+                    incorrectSound.currentTime = 0;
+                    incorrectSound.play().catch(error => {
+                        console.error('播放错误音效错误:', error);
+                        // 移动设备上可能需要用户交互
+                        if (error.name === 'NotAllowedError' || error.name === 'NotSupportedError') {
+                            console.log('需要用户交互才能播放音效');
+                            // 尝试创建新的音频实例
+                            const newSound = new Audio('音效/我要验牌.mp3');
+                            newSound.volume = 0.5;
+                            newSound.play().catch(err => {
+                                console.error('二次尝试播放错误音效失败:', err);
+                            });
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('播放错误音效错误:', error);
+            }
+        }
+
+
+
+        // 播放诗词朗诵
+        window.playPoemAudio = function(title, content) {
+            try {
+                if (window.speechSynthesis) {
+                    const text = `${title}，${content}`;
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-CN';
+                    window.speechSynthesis.speak(utterance);
+                }
+            } catch (error) {
+                console.error('播放诗词朗诵错误:', error);
+            }
+        };
+        
+        // 初始化四季飘落动画
+        function initFallingElements() {
+            // 清理现有元素
+            clearFallingElements();
+            
+            // 创建新的飘落元素
+            for (let i = 0; i < 30; i++) {
+                createFallingElement();
+            }
+            
+            // 每2秒创建新的飘落元素
+            setInterval(createFallingElement, 2000);
+        }
+        
+        // 创建飘落元素
+        function createFallingElement() {
+            const element = document.createElement('img');
+            element.src = seasonImages[currentSeason];
+            element.className = 'falling-element';
+            
+            // 随机大小
+            const size = Math.random() * 25 + 15;
+            element.style.width = size + 'px';
+            element.style.height = size + 'px';
+            
+            // 随机位置
+            element.style.left = Math.random() * 100 + '%';
+            
+            // 随机动画持续时间
+            const duration = Math.random() * 25 + 20;
+            element.style.animationDuration = duration + 's';
+            
+            // 随机延迟
+            element.style.animationDelay = Math.random() * 10 + 's';
+            
+            // 透明度设置为1，确保颜色最明显
+            element.style.opacity = '1';
+            
+            // 随机旋转速度
+            const rotation = Math.random() * 360;
+            element.style.animation = `fall ${duration}s linear ${Math.random() * 10}s infinite`;
+            element.style.transform = `rotate(0deg)`;
+            
+            document.body.appendChild(element);
+            fallingElements.push(element);
+            
+            // 动画结束后移除元素
+            setTimeout(() => {
+                if (element.parentNode) {
+                    element.parentNode.removeChild(element);
+                    fallingElements = fallingElements.filter(el => el !== element);
+                }
+            }, (duration + 10) * 1000);
+        }
+        
+        // 清理飘落元素
+        function clearFallingElements() {
+            fallingElements.forEach(element => {
+                if (element.parentNode) {
+                    element.parentNode.removeChild(element);
+                }
+            });
+            fallingElements = [];
+        }
+        
+        // 切换季节
+        function switchSeason(season) {
+            currentSeason = season;
+            clearFallingElements();
+            initFallingElements();
+        }
+        
+        // 初始化音乐控制
+        function initMusicControl() {
+            const musicControl = document.getElementById('music-control');
+            if (musicControl) {
+                musicControl.addEventListener('click', toggleMusic);
+            }
+
+            // 检查localStorage中的音乐状态
+            const savedMusicState = localStorage.getItem('suzhouGardenMusicState');
+            const savedMusicTime = localStorage.getItem('suzhouGardenMusicTime');
+
+            console.log('初始化音乐控制 - 保存的状态:', savedMusicState);
+
+            // 尝试自动播放背景音乐
+            attemptAutoPlay();
+
+            // 启动音乐状态持久化
+            setupMusicStatePersistence();
+        }
+
+        // 尝试自动播放音乐
+        async function attemptAutoPlay() {
+            // 如果已经尝试过自动播放，不再重复尝试
+            if (musicAutoPlayAttempted) {
+                return;
+            }
+            musicAutoPlayAttempted = true;
+
+            // 创建音频对象
+            const basePath = './';
+            music = new Audio(basePath + '音效/背景音乐.mp3');
+            music.loop = true;
+            music.volume = 0.3;
+
+            // 监听音频错误
+            music.addEventListener('error', function(e) {
+                console.error('音频加载失败:', e);
+                console.error('音频错误代码:', music.error ? music.error.code : 'unknown');
+            });
+
+            // 监听音频加载成功
+            music.addEventListener('canplay', function() {
+                console.log('音频可以播放了');
+            });
+
+            // 监听音乐播放事件
+            music.addEventListener('playing', function() {
+                console.log('音乐正在播放');
+                isMusicPlaying = true;
+                updateMusicButtonIcon(true);
+                localStorage.setItem('suzhouGardenMusicState', 'playing');
+            });
+
+            // 监听音乐暂停事件
+            music.addEventListener('pause', function() {
+                console.log('音乐已暂停');
+                isMusicPlaying = false;
+                updateMusicButtonIcon(false);
+            });
+
+            // 如果有保存的播放时间，恢复播放位置
+            const savedTime = localStorage.getItem('suzhouGardenMusicTime');
+            if (savedTime) {
+                music.addEventListener('loadedmetadata', function() {
+                    const time = parseFloat(savedTime);
+                    if (!isNaN(time) && time > 0 && time < music.duration) {
+                        music.currentTime = time;
+                    }
+                }, { once: true });
+            }
+
+            // 检查之前是否是播放状态
+            const savedState = localStorage.getItem('suzhouGardenMusicState');
+            const wasPlaying = savedState === 'playing';
+
+            console.log('尝试自动播放音乐 - savedState:', savedState, 'wasPlaying:', wasPlaying);
+
+            // 尝试播放
+            try {
+                await music.play();
+                isMusicPlaying = true;
+                updateMusicButtonIcon(true);
+                localStorage.setItem('suzhouGardenMusicState', 'playing');
+                console.log('背景音乐已开始播放');
+            } catch (error) {
+                console.log('自动播放失败，将等待用户交互后播放');
+                console.log('错误:', error.message);
+                // 如果之前在播放或者从未设置过状态，显示提示
+                if (wasPlaying || savedState === null) {
+                    showMusicHint();
+                }
+            }
+        }
+
+        // 显示音乐提示（当自动播放失败时）
+        function showMusicHint() {
+            // 避免重复显示提示
+            if (document.getElementById('music-hint')) return;
+
+            const hint = document.createElement('div');
+            hint.id = 'music-hint';
+            hint.innerHTML = `
+                <div style="position: fixed;
+                    bottom: 80px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(245, 240, 232, 0.95);
+                    border: 1px solid var(--border-color);
+                    padding: 12px 24px;
+                    border-radius: 2px;
+                    font-size: 14px;
+                    color: var(--text-color);
+                    z-index: 1000;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    cursor: pointer;
+                    transition: opacity 0.5s ease;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;">
+                    <span style="color: var(--primary-color);">🎵</span>
+                    <span>点击任意位置开启背景音乐</span>
+                </div>
+            `;
+            document.body.appendChild(hint);
+
+            // 点击任意位置关闭提示并播放音乐
+            function handleFirstInteraction() {
+                console.log('用户触发了交互，尝试播放音乐');
+                console.log('当前音乐对象:', music);
+                console.log('当前播放状态:', isMusicPlaying);
+
+                if (music) {
+                    music.play().then(() => {
+                        isMusicPlaying = true;
+                        updateMusicButtonIcon(true);
+                        localStorage.setItem('suzhouGardenMusicState', 'playing');
+                        console.log('用户交互后背景音乐已播放，当前音量:', music.volume);
+                    }).catch(err => {
+                        console.error('播放失败:', err);
+                        console.error('错误详情:', err.message);
+                    });
+                } else {
+                    console.log('音乐对象不存在');
+                }
+                // 移除提示
+                hint.style.opacity = '0';
+                setTimeout(() => {
+                    if (hint.parentNode) {
+                        hint.parentNode.removeChild(hint);
+                    }
+                }, 500);
+                // 移除事件监听
+                document.removeEventListener('click', handleFirstInteraction);
+                document.removeEventListener('touchstart', handleFirstInteraction);
+            }
+
+            // 添加事件监听
+            document.addEventListener('click', handleFirstInteraction);
+            document.addEventListener('touchstart', handleFirstInteraction);
+
+            // 5秒后自动隐藏提示
+            setTimeout(() => {
+                if (document.getElementById('music-hint')) {
+                    hint.style.opacity = '0';
+                    setTimeout(() => {
+                        if (hint.parentNode) {
+                            hint.parentNode.removeChild(hint);
+                        }
+                    }, 500);
+                }
+            }, 5000);
+        }
+
+        // 更新音乐按钮图标
+        function updateMusicButtonIcon(playing) {
+            const musicControl = document.getElementById('music-control');
+            if (!musicControl) return;
+
+            if (playing) {
+                musicControl.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" style="color: var(--primary-color)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M12 10h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" /></svg>';
+            } else {
+                musicControl.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" style="color: var(--primary-color)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 18V5l12-2v13M9 18c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 13l12-2" /></svg>';
+            }
+        }
+        
+        // 切换音乐播放状态
+        function toggleMusic() {
+            if (!music) {
+                // 创建音频对象
+                const basePath = './';
+                music = new Audio(basePath + '音效/背景音乐.mp3');
+                music.loop = true;
+                music.volume = 0.3; // 30%音量
+            }
+
+            if (isMusicPlaying) {
+                music.pause();
+                isMusicPlaying = false;
+                updateMusicButtonIcon(false);
+                // 保存状态到localStorage
+                localStorage.setItem('suzhouGardenMusicState', 'paused');
+            } else {
+                music.play().then(() => {
+                    isMusicPlaying = true;
+                    updateMusicButtonIcon(true);
+                    // 保存状态到localStorage
+                    localStorage.setItem('suzhouGardenMusicState', 'playing');
+                }).catch(error => {
+                    console.error('播放音乐错误:', error);
+                });
+            }
+        }
+
+        // 定期保存音乐播放时间和状态（每5秒保存一次）
+        function setupMusicStatePersistence() {
+            setInterval(() => {
+                if (music && isMusicPlaying) {
+                    localStorage.setItem('suzhouGardenMusicTime', music.currentTime.toString());
+                    localStorage.setItem('suzhouGardenMusicState', 'playing');
+                }
+            }, 5000);
+        }
+
+        // 页面卸载前保存音乐状态
+        window.addEventListener('beforeunload', function() {
+            if (music) {
+                localStorage.setItem('suzhouGardenMusicTime', music.currentTime.toString());
+                localStorage.setItem('suzhouGardenMusicState', isMusicPlaying ? 'playing' : 'paused');
+            }
+        });
+        
+        // 显示动态雾气效果
+        function showFog() {
+            const fog = document.getElementById('fog');
+            if (fog) {
+                fog.style.display = 'block';
+            }
+        }
+        
+        // 隐藏动态雾气效果
+        function hideFog() {
+            const fog = document.getElementById('fog');
+            if (fog) {
+                fog.style.display = 'none';
+            }
+        }
+        
+        // 初始化四季选择
+        function initSeasonSelection() {
+            const seasonBtns = document.querySelectorAll('.season-btn');
+            if (seasonBtns.length > 0) {
+                // 处理季节选择事件
+                function handleSeasonSelect(event) {
+                    const season = this.getAttribute('data-season');
+                    switchSeason(season);
+                    
+                    // 更新按钮样式，高亮当前选中的季节
+                    seasonBtns.forEach(b => {
+                        b.classList.remove('ring-2', 'ring-green-500');
+                    });
+                    this.classList.add('ring-2', 'ring-green-500');
+                }
+                
+                seasonBtns.forEach(btn => {
+                    // 添加点击事件监听器（在移动设备上也会触发）
+                    btn.addEventListener('click', handleSeasonSelect);
+                });
+                
+                // 默认选中秋季
+                seasonBtns[2].click();
+            }
+        }
+
+        // AI助手功能
+        function initAIAssistant() {
+            // 火山引擎ARK平台配置
+            const apiKey = 'ark-7190afae-67fb-4ed0-86b6-3f9bfa8e40f0-2811a'; // 用户提供的API密钥
+            const baseUrl = 'https://ark.cn-beijing.volces.com/api/v3/chat/completions'; // 火山引擎ARK平台API端点
+            const modelId = 'doubao-seed-2-0-lite-260215'; // 火山引擎ARK平台的模型ID
+            
+            // 本地知识库（当API请求失败时使用）
+            const localKnowledgeBase = [
+                {
+                    keywords: ['功能', '模块', '能干什么'],
+                    answer: '本平台包含五大功能模块：①3D模型实时浏览（Three.js，支持旋转/缩放/光照切换）；②四季360°全景漫游（8K全景图，支持VR/陀螺仪）；③诗词闯关（100首题库，答对≥6题解锁结构探秘）；④结构探秘（3D爆炸拆解，AI语音讲解）；⑤园林文化知识库（造园手法/历史典故/诗词大全/古建术语）。'
+                },
+                {
+                    keywords: ['项目', '概述', '介绍'],
+                    answer: '项目名称：「姑苏园韵」苏州园林数字化科普项目。以苏州拙政园为核心对象，通过高精度3D建模与沉浸式交互应用，实现古建文化的数字化保护与科普传播。采用"静态建模+动态交互"双形态参赛模式。'
+                },
+                {
+                    keywords: ['建模', '核心', '内容'],
+                    answer: '核心建模内容：远香堂（歇山顶厅堂）与待霜亭（六角攒尖亭），包含建筑主体（梁架、斗拱、榫卯、花窗、飞檐）、园林景观（假山、水池、松竹荷枫梅四季植被）、铺装与配景（匾额、石碑、灯笼）。考据依据包括拙政园官方测绘图纸、《园冶》《营造法式》等古籍文献、实地勘测数据。'
+                },
+                {
+                    keywords: ['技术', '栈', '技术栈'],
+                    answer: '技术栈：Blender建模、Substance Painter PBR材质、Three.js+Vue3+Vite前端、Tailwind CSS、Vercel部署。AI集成DeepSeek、豆包AI、即梦三大模型，实现智能导览、对话式问答、诗词解析。'
+                },
+                {
+                    keywords: ['设计', '理念'],
+                    answer: '设计理念："以模筑园，以交互释韵"——坚守文化真实性，通过游戏化交互实现传统文化的大众化传播。'
+                },
+                {
+                    keywords: ['创新', '点', '创新点'],
+                    answer: '创新点：①考据级古建建模突出环境设计专业性；②3D拆解+游戏化解锁构建学习闭环；③建模与前端无缝融合的轻量化Web部署；④专业知识通俗化的普惠型科普产品；⑤双作品形态提升竞赛竞争力。'
+                },
+                {
+                    keywords: ['实施', '计划'],
+                    answer: '实施计划：调研考据(4.1-4.10)→3D建模(4.11-4.30)→材质渲染(5.1-5.10)→前端开发(5.11-5.25)→完善部署(5.26-5.31)→国赛优化(6.1-7.20)。'
+                },
+                {
+                    keywords: ['预期', '成果'],
+                    answer: '预期成果：高/低精度3D模型（BLEND/FBX/OBJ格式）、《园境》Web交互应用、PBR材质库、考据白皮书、设计说明、前端源码。延伸成果包括博物馆展陈素材、校园美育课件、文旅科普资源。'
+                },
+                {
+                    keywords: ['风险', '应对'],
+                    answer: '风险应对：建模精度不足→严格考据+专家审核；加载卡顿→减面优化+LOD+画质分级；演示故障→离线包+备用视频；内容争议→专家顾问+学术声明。'
+                },
+                {
+                    keywords: ['你好', '您好', '问候', 'hi', 'hello', '嗨'],
+                    answer: '你好！我是苏州园林线上平台的园境小助手，很高兴为您服务。请问您想了解关于平台的哪些功能或苏州园林的文化知识呢？'
+                },
+                {
+                    keywords: ['谢谢', '感谢', '谢谢了'],
+                    answer: '不客气！如果您还有其他问题，随时告诉我，我会尽力为您解答。'
+                },
+                {
+                    keywords: ['再见', '拜拜', '下次见'],
+                    answer: '再见！希望您在苏州园林线上平台有愉快的体验，期待再次为您服务。'
+                },
+                {
+                    keywords: ['你真策', '真策', '有趣', '好玩'],
+                    answer: '谢谢您的夸奖！我是苏州园林线上平台的园境小助手，很高兴能够为您服务。如果您有任何关于平台功能或苏州园林文化的问题，随时告诉我哦！'
+                },
+                {
+                    keywords: ['好的', '知道了', '明白', '了解'],
+                    answer: '好的，很高兴能够帮到您。如果您还有其他问题，随时告诉我。'
+                },
+                {
+                    keywords: ['为什么', '怎么', '如何'],
+                    answer: '您可以具体告诉我您想了解的问题，我会为您详细解答。例如，您可以问"平台有哪些功能？"或者"如何使用3D模型浏览功能？"'
+                },
+                {
+                    keywords: ['苏州园林', '园林', '拙政园'],
+                    answer: '苏州园林是中国古典园林的杰出代表，拙政园更是其中的佼佼者。本平台通过高精度3D建模和沉浸式交互，带您领略苏州园林的独特魅力。您可以通过3D模型浏览、四季全景漫游等功能，深入了解苏州园林的美学价值和文化内涵。'
+                }
+            ];
+            
+            // 元素
+            const aiAssistantBtn = document.getElementById('ai-assistant-btn');
+            const aiChatContainer = document.getElementById('ai-chat-container');
+            const closeAiChat = document.getElementById('close-ai-chat');
+            const aiChatMessages = document.getElementById('ai-chat-messages');
+            const aiChatInput = document.getElementById('ai-chat-input');
+            const sendAiMessage = document.getElementById('send-ai-message');
+            
+            // 打开/关闭聊天窗口
+            aiAssistantBtn.addEventListener('click', function() {
+                aiChatContainer.classList.toggle('hidden');
+                // 如果是首次打开，显示欢迎消息
+                if (!aiChatMessages.hasChildNodes()) {
+                    addMessage('你好！我是苏州园林线上平台的园境小助手，有什么可以帮助你的吗？', 'ai');
+                }
+            });
+            
+            closeAiChat.addEventListener('click', function() {
+                aiChatContainer.classList.add('hidden');
+            });
+            
+            // 发送消息
+            function sendMessage() {
+                const message = aiChatInput.value.trim();
+                if (message) {
+                    // 添加用户消息
+                    addMessage(message, 'user');
+                    aiChatInput.value = '';
+                    
+                    // 显示加载状态
+                    const loadingMessage = addMessage('正在思考...', 'ai');
+                    
+                    // 调用豆包API
+                    fetch(baseUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: modelId, // 火山引擎ARK平台的模型ID
+                            messages: [
+                                {
+                                    role: 'system',
+                                    content: '你是苏州园林线上平台的园境小助手，一个友好、智能的AI助手。你的职责是：1. 回答用户关于平台功能、苏州园林文化等相关问题；2. 处理用户的日常问候和对话；3. 提供专业、准确的信息，同时保持亲切友好的语气。以下是项目计划书的核心内容：项目名称：「姑苏园韵」苏州园林数字化科普项目。项目概述：以苏州拙政园为核心对象，通过高精度3D建模与沉浸式交互应用，实现古建文化的数字化保护与科普传播。采用"静态建模+动态交互"双形态参赛模式。核心建模内容：远香堂（歇山顶厅堂）与待霜亭（六角攒尖亭），包含建筑主体（梁架、斗拱、榫卯、花窗、飞檐）、园林景观（假山、水池、松竹荷枫梅四季植被）、铺装与配景（匾额、石碑、灯笼）。考据依据包括拙政园官方测绘图纸、《园冶》《营造法式》等古籍文献、实地勘测数据。交互应用《园境》五大模块：①3D模型实时浏览（Three.js，支持旋转/缩放/光照切换）；②四季360°全景漫游（8K全景图，支持VR/陀螺仪）；③诗词闯关（100首题库，答对≥6题解锁结构探秘）；④结构探秘（3D爆炸拆解，AI语音讲解）；⑤园林文化知识库（造园手法/历史典故/诗词大全/古建术语）。技术栈：Blender建模、Substance Painter PBR材质、Three.js+Vue3+Vite前端、Tailwind CSS、Vercel部署。AI集成DeepSeek、豆包AI、即梦三大模型，实现智能导览、对话式问答、诗词解析。设计理念："以模筑园，以交互释韵"——坚守文化真实性，通过游戏化交互实现传统文化的大众化传播。创新点：①考据级古建建模突出环境设计专业性；②3D拆解+游戏化解锁构建学习闭环；③建模与前端无缝融合的轻量化Web部署；④专业知识通俗化的普惠型科普产品；⑤双作品形态提升竞赛竞争力。实施计划：调研考据(4.1-4.10)→3D建模(4.11-4.30)→材质渲染(5.1-5.10)→前端开发(5.11-5.25)→完善部署(5.26-5.31)→国赛优化(6.1-7.20)。预期成果：高/低精度3D模型（BLEND/FBX/OBJ格式）、《园境》Web交互应用、PBR材质库、考据白皮书、设计说明、前端源码。延伸成果包括博物馆展陈素材、校园美育课件、文旅科普资源。风险应对：建模精度不足→严格考据+专家审核；加载卡顿→减面优化+LOD+画质分级；演示故障→离线包+备用视频；内容争议→专家顾问+学术声明。请基于以上内容回答用户问题，以简洁、友好的语言，保持苏州园林的文化氛围。对于日常问候和对话，要给予亲切、自然的回应。'
+                                },
+                                {
+                                    role: 'user',
+                                    content: message
+                                }
+                            ],
+                            temperature: 0.7,
+                            max_tokens: 1000
+                        })
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`API请求失败: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // 移除加载状态
+                        aiChatMessages.removeChild(loadingMessage);
+                        
+                        // 添加AI回复
+                        console.log('API响应数据:', data);
+                        if (data && data.choices && data.choices.length > 0) {
+                            const responseText = data.choices[0].message.content || '抱歉，我暂时无法回答这个问题。';
+                            addMessage(responseText, 'ai');
+                        } else {
+                            addMessage('抱歉，我暂时无法回答这个问题。', 'ai');
+                        }
+                    })
+                    .catch(error => {
+                        // 移除加载状态
+                        aiChatMessages.removeChild(loadingMessage);
+                        
+                        // 显示详细错误信息
+                        let errorMessage = 'API调用失败，正在使用本地知识库回答。\n';
+                        errorMessage += `错误信息: ${error.message}\n`;
+                        errorMessage += `API端点: ${baseUrl}\n`;
+                        errorMessage += `模型ID: ${modelId}\n`;
+                        errorMessage += `API密钥: ${apiKey.substring(0, 10)}...`;
+                        console.error('API请求详细错误:', error);
+                        
+                        // 使用本地知识库回答
+                        const localAnswer = findAnswerFromLocalKB(message);
+                        addMessage(localAnswer, 'ai');
+                        console.log('使用本地知识库回答:', localAnswer);
+                    });
+                }
+            }
+            
+            // 发送按钮点击事件
+            sendAiMessage.addEventListener('click', sendMessage);
+            
+            // 输入框回车事件
+            aiChatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // 从本地知识库中查找答案
+            function findAnswerFromLocalKB(question) {
+                let bestMatch = null;
+                let highestScore = 0;
+                
+                // 转换为小写，提高匹配率
+                const lowerQuestion = question.toLowerCase();
+                
+                localKnowledgeBase.forEach(item => {
+                    let score = 0;
+                    item.keywords.forEach(keyword => {
+                        if (lowerQuestion.includes(keyword.toLowerCase())) {
+                            score += 1;
+                        }
+                    });
+                    
+                    if (score > highestScore) {
+                        highestScore = score;
+                        bestMatch = item;
+                    }
+                });
+                
+                if (bestMatch && highestScore > 0) {
+                    return bestMatch.answer;
+                } else {
+                    // 对于没有匹配到的情况，返回一个友好的默认回答
+                    return '您好！我是苏州园林线上平台的园境小助手，很高兴为您服务。您可以询问关于平台功能、项目概述、技术栈等方面的问题，我会为您详细解答。';
+                }
+            }
+            
+            // 播放AI语音
+            let isSpeaking = false;
+            let isPaused = false;
+            let currentUtterance = null;
+            
+            function playAIVoice(text) {
+                // 检查浏览器是否支持Web Speech API
+                if (!('speechSynthesis' in window)) {
+                    console.log('浏览器不支持语音合成功能');
+                    return;
+                }
+                
+                // 如果正在播放，先停止
+                if (speechSynthesis.speaking) {
+                    speechSynthesis.cancel();
+                }
+                
+                // 创建语音实例
+                const utterance = new SpeechSynthesisUtterance(text);
+                currentUtterance = utterance;
+                
+                // 设置语音参数
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.9; // 语速稍慢，更清晰
+                utterance.pitch = 1; // 音调
+                utterance.volume = 0.8; // 音量
+                
+                // 获取所有可用语音
+                const voices = speechSynthesis.getVoices();
+                console.log('可用语音列表:', voices);
+                
+                // 优先选择更接近豆包网页版的语音
+                let selectedVoice = null;
+                
+                // 尝试选择微软的中文语音，这些通常质量较好
+                const microsoftVoices = voices.filter(voice => 
+                    (voice.lang === 'zh-CN' || voice.lang === 'zh') && 
+                    voice.name.includes('Microsoft')
+                );
+                
+                if (microsoftVoices.length > 0) {
+                    // 优先选择女性声音
+                    const femaleVoices = microsoftVoices.filter(voice => 
+                        voice.name.includes('Hui') || voice.name.includes('Yaoyao') || 
+                        voice.name.includes('Luna') || voice.name.includes('Female')
+                    );
+                    
+                    if (femaleVoices.length > 0) {
+                        selectedVoice = femaleVoices[0];
+                    } else {
+                        selectedVoice = microsoftVoices[0];
+                    }
+                } else {
+                    // 选择其他中文语音
+                    const chineseVoices = voices.filter(voice => 
+                        voice.lang === 'zh-CN' || voice.lang === 'zh' || 
+                        voice.name.includes('Chinese')
+                    );
+                    
+                    if (chineseVoices.length > 0) {
+                        selectedVoice = chineseVoices[0];
+                    }
+                }
+                
+                // 如果找到合适的语音，使用它
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                    console.log('使用语音:', selectedVoice.name);
+                } else {
+                    console.log('未找到合适的中文语音');
+                }
+                
+                // 监听语音事件
+                utterance.onstart = function() {
+                    isSpeaking = true;
+                    isPaused = false;
+                    updateVoiceIcon();
+                    console.log('语音播放开始');
+                };
+                
+                utterance.onend = function() {
+                    isSpeaking = false;
+                    isPaused = false;
+                    updateVoiceIcon();
+                    console.log('语音播放结束');
+                };
+                
+                utterance.onerror = function(event) {
+                    isSpeaking = false;
+                    isPaused = false;
+                    updateVoiceIcon();
+                    console.error('语音播放错误:', event);
+                };
+                
+                // 播放语音
+                speechSynthesis.speak(utterance);
+            }
+            
+            // 暂停/继续语音
+            function toggleVoice() {
+                if (!('speechSynthesis' in window)) {
+                    return;
+                }
+                
+                if (isSpeaking && !isPaused) {
+                    // 暂停
+                    speechSynthesis.pause();
+                    isPaused = true;
+                    updateVoiceIcon();
+                } else if (isPaused) {
+                    // 继续
+                    speechSynthesis.resume();
+                    isPaused = false;
+                    updateVoiceIcon();
+                }
+            }
+            
+            // 更新语音图标
+            function updateVoiceIcon() {
+                const voiceIcon = document.getElementById('ai-voice-icon');
+                if (!voiceIcon) return;
+                
+                if (isSpeaking && !isPaused) {
+                    // 显示暂停图标
+                    voiceIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />';
+                } else {
+                    // 显示播放图标
+                    voiceIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M12 9h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />';
+                }
+            }
+            
+            // 添加消息到聊天窗口
+            function addMessage(text, type) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = type === 'user' ? 'user-message' : 'ai-message';
+                messageDiv.textContent = text;
+                aiChatMessages.appendChild(messageDiv);
+                aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+                
+                // 如果是AI回复，自动播放语音
+                if (type === 'ai') {
+                    playAIVoice(text);
+                }
+                
+                return messageDiv;
+            }
+            
+            // 绑定语音控制按钮
+            const aiVoiceControl = document.getElementById('ai-voice-control');
+            if (aiVoiceControl) {
+                aiVoiceControl.addEventListener('click', toggleVoice);
+            }
+        }
+
+        // 下载徽章
+        window.downloadBadge = function() {
+            try {
+                const svg = document.querySelector('.badge-animation svg');
+                if (svg) {
+                    const svgData = new XMLSerializer().serializeToString(svg);
+                    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+                    const svgUrl = URL.createObjectURL(svgBlob);
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = svgUrl;
+                    downloadLink.download = '园林知音徽章.svg';
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+                    // 释放URL对象
+                    setTimeout(() => URL.revokeObjectURL(svgUrl), 100);
+                }
+            } catch (error) {
+                console.error('下载徽章错误:', error);
+            }
+        };
+
+        // 关闭解锁弹窗
+        window.closeUnlockModal = function() {
+            try {
+                const unlockModal = document.getElementById('unlock-modal');
+                if (unlockModal) {
+                    unlockModal.classList.add('hidden');
+                }
+            } catch (error) {
+                console.error('关闭解锁弹窗错误:', error);
+            }
+        };
+
+        // 响应式调整
+        window.addEventListener('resize', function() {
+            try {
+                // 结构探秘模块已删除，移除相关响应式调整代码
+            } catch (error) {
+                console.error('响应式调整错误:', error);
+            }
+        });
+    </script>
+
+    <!-- ★ GSAP 动画库依赖 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- ★ 四季全屏沉浸式覆盖层 -->
+    <div class="seasons-overlay" id="seasonsOverlay">
+        <!-- 加载层 -->
+        <div class="seasons-loader" id="seasonsLoader">
+            <div class="seasons-loader-text">正在载入园林四季 ...</div>
+            <div class="seasons-loader-bar">
+                <div class="seasons-loader-fill" id="loaderFill"></div>
+            </div>
+        </div>
+        <!-- 视频层 -->
+        <div class="seasons-video-wrap">
+            <video id="video-spring" class="active" muted playsinline autoplay preload="auto">
+                <source src="https://mp-874bf73f-1c0a-4ca5-b354-4b9f58ac27e6.cdn.bspapp.com/static/春和日丽.mp4" type="video/mp4">
+            </video>
+            <video id="video-summer" muted playsinline autoplay preload="auto">
+                <source src="https://mp-874bf73f-1c0a-4ca5-b354-4b9f58ac27e6.cdn.bspapp.com/static/小荷才露.mp4" type="video/mp4">
+            </video>
+            <video id="video-autumn" muted playsinline autoplay preload="auto">
+                <source src="https://mp-874bf73f-1c0a-4ca5-b354-4b9f58ac27e6.cdn.bspapp.com/static/夏雨.mp4" type="video/mp4">
+            </video>
+            <video id="video-winter" muted playsinline autoplay preload="auto">
+                <source src="https://mp-874bf73f-1c0a-4ca5-b354-4b9f58ac27e6.cdn.bspapp.com/static/冬雪.mp4" type="video/mp4">
+            </video>
+            <!-- 视频加载失败时的备用背景图 -->
+            <div class="seasons-fallback" id="seasonsFallback">
+                <div class="seasons-fallback-bg"></div>
+                <div class="seasons-fallback-content">
+                    <div class="seasons-fallback-icon">园</div>
+                    <div class="seasons-fallback-text">园林四季</div>
+                </div>
+            </div>
+        </div>
+        <!-- 渐变遮罩 -->
+        <div class="seasons-gradient"></div>
+        <!-- 关闭按钮 -->
+        <button class="seasons-close" id="seasonsCloseBtn" aria-label="关闭">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+        </button>
+        <!-- 季节信息 -->
+        <div class="seasons-info" id="seasonsInfo">
+            <div class="seasons-info-tag" id="seasonTag">春 · SPRING</div>
+            <h2 class="seasons-info-title" id="seasonTitle">春 · 和日丽</h2>
+            <p class="seasons-info-desc" id="seasonDesc">桃花映水，新绿初绽。远香堂畔，春风拂过水面，涟漪轻泛，满园生机盎然。</p>
+            <p class="seasons-info-poem" id="seasonPoem">"春风又绿江南岸，明月何时照我还"</p>
+        </div>
+        <!-- 右侧时间 -->
+        <div class="seasons-time">
+            <div class="seasons-time-label">当前时节</div>
+            <div class="seasons-time-value" id="seasonTime">春</div>
+        </div>
+        <!-- 季节切换控制 -->
+        <div class="seasons-controls">
+            <button class="seasons-ctrl-btn active" data-season="spring">春</button>
+            <div class="seasons-ctrl-divider"></div>
+            <button class="seasons-ctrl-btn" data-season="summer">夏</button>
+            <div class="seasons-ctrl-divider"></div>
+            <button class="seasons-ctrl-btn" data-season="autumn">秋</button>
+            <div class="seasons-ctrl-divider"></div>
+            <button class="seasons-ctrl-btn" data-season="winter">冬</button>
+        </div>
+        <!-- 进度条 -->
+        <div class="seasons-progress">
+            <div class="seasons-progress-bar" id="seasonProgressBar"></div>
+        </div>
+    </div>
+
+    <!-- ★ 四季模块 JS -->
+    <script>
+    (() => {
+        'use strict';
+        const SEASONS = {
+            spring: { tag: '春 · SPRING', title: '春 · 和日丽', desc: '桃花映水，新绿初绽。远香堂畔，春风拂过水面，涟漪轻泛，满园生机盎然。', poem: '"春风又绿江南岸，明月何时照我还"', time: '春', color: '#d4a0a0', videoId: 'video-spring', duration: null },
+            summer: { tag: '夏 · SUMMER', title: '夏 · 小荷才露', desc: '夏日池塘，荷花亭亭。远香堂前碧叶连天，清风徐来，荷香四溢。', poem: '"接天莲叶无穷碧，映日荷花别样红"', time: '夏', color: '#2d6a4f', videoId: 'video-summer', duration: null },
+            autumn: { tag: '秋 · AUTUMN', title: '秋 · 秋雨梧桐', desc: '秋雨淅沥，梧桐叶落。远香堂外细雨绵绵，江南秋意，尽在此刻。', poem: '"梧桐更兼细雨，到黄昏、点点滴滴"', time: '秋', color: '#bc6c25', videoId: 'video-autumn', duration: null },
+            winter: { tag: '冬 · WINTER', title: '冬 · 雪覆园林', desc: '大雪纷飞，银装素裹。拙政园在白雪映衬下更显古朴典雅，宁静致远。', poem: '"忽如一夜春风来，千树万树梨花开"', time: '冬', color: '#7fb3c9', videoId: 'video-winter', duration: null }
+        };
+        const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
+        const overlay = document.getElementById('seasonsOverlay');
+        const loader = document.getElementById('seasonsLoader');
+        const loaderFill = document.getElementById('loaderFill');
+        const closeBtn = document.getElementById('seasonsCloseBtn');
+        const seasonTag = document.getElementById('seasonTag');
+        const seasonTitle = document.getElementById('seasonTitle');
+        const seasonDesc = document.getElementById('seasonDesc');
+        const seasonPoem = document.getElementById('seasonPoem');
+        const seasonTime = document.getElementById('seasonTime');
+        const progressBar = document.getElementById('seasonProgressBar');
+        const ctrlBtns = document.querySelectorAll('.seasons-ctrl-btn');
+        const fallback = document.getElementById('seasonsFallback');
+        const videos = {};
+        SEASON_ORDER.forEach(key => { videos[key] = document.getElementById(SEASONS[key].videoId); });
+        let isActive = false, currentSeason = 'spring', progressAnimId = null, autoSwitchTimer = null, isTransitioning = false;
+        let currentDuration = 12;
+        let videoLoadFailed = false;
+
+        function getVideoDuration(video) {
+            return new Promise((resolve) => {
+                if (video.readyState >= 1 && video.duration && !isNaN(video.duration)) {
+                    resolve(video.duration);
+                } else if (video.readyState >= 4 && video.duration) {
+                    resolve(video.duration);
+                } else {
+                    const timeoutId = setTimeout(() => {
+                        resolve(12);
+                    }, 5000);
+                    video.addEventListener('loadedmetadata', () => {
+                        clearTimeout(timeoutId);
+                        resolve(video.duration || 12);
+                    }, { once: true });
+                    video.addEventListener('error', () => {
+                        clearTimeout(timeoutId);
+                        console.warn('Video load error, using default duration');
+                        resolve(12);
+                    }, { once: true });
+                }
+            });
+        }
+
+        function loadVideoWithRetry(video, retries = 2) {
+            return new Promise((resolve) => {
+                const tryLoad = (attempt) => {
+                    video.load();
+                    const timeout = setTimeout(() => {
+                        if (attempt < retries) {
+                            console.warn(`Video load attempt ${attempt + 1} failed, retrying...`);
+                            tryLoad(attempt + 1);
+                        } else {
+                            console.error('Video load failed after retries');
+                            videoLoadFailed = true;
+                            fallback.classList.add('show');
+                            resolve(false);
+                        }
+                    }, 8000);
+                    
+                    video.addEventListener('canplaythrough', () => {
+                        clearTimeout(timeout);
+                        resolve(true);
+                    }, { once: true });
+                    
+                    video.addEventListener('error', () => {
+                        clearTimeout(timeout);
+                        if (attempt < retries) {
+                            console.warn(`Video error on attempt ${attempt + 1}, retrying...`);
+                            tryLoad(attempt + 1);
+                        } else {
+                            console.error('Video error after retries');
+                            resolve(false);
+                        }
+                    }, { once: true });
+                };
+                tryLoad(0);
+            });
+        }
+
+        function openSeasons() {
+            isActive = true;
+            overlay.classList.add('active');
+            loader.classList.add('active');
+            loaderFill.style.width = '0%';
+            videoLoadFailed = false;
+            fallback.classList.remove('show');
+            let loadedCount = 0;
+            let startTime = Date.now();
+            
+            function onReady(key, isFirst = false) {
+                getVideoDuration(videos[key]).then(duration => {
+                    SEASONS[key].duration = duration;
+                    loadedCount++;
+                    loaderFill.style.width = Math.min((loadedCount / 4) * 100, 100) + '%';
+                    if (isFirst && loadedCount >= 1) { 
+                        setTimeout(() => { 
+                            loader.classList.remove('active'); 
+                            startSeason('spring'); 
+                        }, 200); 
+                    }
+                });
+            }
+            
+            function handleVideoError() {
+                videoLoadFailed = true;
+                fallback.classList.add('show');
+                console.warn('Video loading failed, showing fallback');
+            }
+            
+            function lazyLoadVideo(key, delay) {
+                setTimeout(() => {
+                    const v = videos[key];
+                    if (v.readyState < 4) {
+                        loadVideoWithRetry(v).then(success => {
+                            if (!success && key === 'spring') {
+                                handleVideoError();
+                            }
+                            onReady(key);
+                        });
+                    } else {
+                        onReady(key);
+                    }
+                }, delay);
+            }
+            
+            const firstKey = 'spring';
+            const v = videos[firstKey];
+            
+            const networkTimeout = setTimeout(() => {
+                console.warn('Network timeout detected, showing fallback');
+                handleVideoError();
+                if (loader.classList.contains('active')) {
+                    loaderFill.style.width = '100%';
+                    setTimeout(() => { 
+                        loader.classList.remove('active'); 
+                        startSeason('spring'); 
+                    }, 300);
+                }
+            }, 5000);
+            
+            if (v.readyState >= 4) {
+                clearTimeout(networkTimeout);
+                onReady(firstKey, true);
+            } else {
+                v.addEventListener('loadedmetadata', () => {
+                    clearTimeout(networkTimeout);
+                }, { once: true });
+                
+                loadVideoWithRetry(v).then(success => {
+                    if (!success) {
+                        handleVideoError();
+                    }
+                    onReady(firstKey, true);
+                });
+            }
+            
+            let delay = 1000;
+            SEASON_ORDER.forEach(key => {
+                if (key !== firstKey) {
+                    lazyLoadVideo(key, delay);
+                    delay += 1500;
+                }
+            });
+            
+            setTimeout(() => { 
+                if (loader.classList.contains('active')) { 
+                    loaderFill.style.width = '100%'; 
+                    setTimeout(() => { 
+                        loader.classList.remove('active'); 
+                        startSeason('spring'); 
+                    }, 300); 
+                } 
+            }, 5000);
+        }
+
+        function startSeason(seasonKey) {
+            currentSeason = seasonKey;
+            currentDuration = SEASONS[seasonKey].duration || 12;
+            SEASON_ORDER.forEach(key => { videos[key].pause(); videos[key].classList.remove('active'); videos[key].currentTime = 0; });
+            const av = videos[seasonKey];
+            av.classList.add('active'); av.currentTime = 0;
+            av.play().catch(() => { av.muted = true; av.play(); });
+            animateInfoIn(seasonKey);
+            startProgressLoop();
+            clearTimeout(autoSwitchTimer);
+            autoSwitchTimer = setTimeout(() => { if (isActive && !isTransitioning) { transitionToSeason(SEASON_ORDER[(SEASON_ORDER.indexOf(seasonKey) + 1) % 4]); } }, currentDuration * 1000);
+            av.addEventListener('ended', () => {
+                if (isActive && !isTransitioning && currentSeason === seasonKey) {
+                    transitionToSeason(SEASON_ORDER[(SEASON_ORDER.indexOf(seasonKey) + 1) % 4]);
+                }
+            }, { once: true });
+        }
+
+        function transitionToSeason(newSeason) {
+            if (isTransitioning || newSeason === currentSeason) return;
+            isTransitioning = true;
+            clearTimeout(autoSwitchTimer);
+            const oldV = videos[currentSeason], newV = videos[newSeason];
+            currentDuration = SEASONS[newSeason].duration || 12;
+            newV.currentTime = 0; newV.classList.add('active');
+            newV.play().catch(() => { newV.muted = true; newV.play(); });
+            setTimeout(() => { oldV.classList.remove('active'); oldV.pause(); }, 1000);
+            currentSeason = newSeason;
+            animateInfoIn(newSeason);
+            setTimeout(() => { isTransitioning = false; }, 1200);
+            startProgressLoop();
+            autoSwitchTimer = setTimeout(() => { if (isActive && !isTransitioning) { transitionToSeason(SEASON_ORDER[(SEASON_ORDER.indexOf(newSeason) + 1) % 4]); } }, currentDuration * 1000);
+            newV.addEventListener('ended', () => {
+                if (isActive && !isTransitioning && currentSeason === newSeason) {
+                    transitionToSeason(SEASON_ORDER[(SEASON_ORDER.indexOf(newSeason) + 1) % 4]);
+                }
+            }, { once: true });
+        }
+
+        function closeSeasons() {
+            isActive = false;
+            clearTimeout(autoSwitchTimer);
+            cancelAnimationFrame(progressAnimId);
+            SEASON_ORDER.forEach(key => { videos[key].pause(); });
+            gsap.to(overlay, { opacity: 0, duration: 0.5, ease: 'power2.inOut', onComplete: () => {
+                overlay.classList.remove('active'); gsap.set(overlay, { opacity: 1 });
+                SEASON_ORDER.forEach(key => { videos[key].classList.remove('active'); videos[key].currentTime = 0; });
+                videos.spring.classList.add('active'); currentSeason = 'spring'; isTransitioning = false;
+                ctrlBtns.forEach(b => b.classList.remove('active')); ctrlBtns[0].classList.add('active');
+            }});
+        }
+
+        function animateInfoIn(seasonKey) {
+            const d = SEASONS[seasonKey];
+            seasonTag.textContent = d.tag; seasonTitle.textContent = d.title; seasonDesc.textContent = d.desc; seasonPoem.textContent = d.poem;
+            seasonTime.textContent = d.time; seasonTime.style.color = d.color; progressBar.style.background = d.color;
+            ctrlBtns.forEach(b => { b.classList.toggle('active', b.dataset.season === seasonKey); });
+            const tl = gsap.timeline();
+            tl.to([seasonTag, seasonTitle, seasonDesc, seasonPoem], { opacity: 0, y: 20, duration: 0.25, stagger: 0.04, ease: 'power2.in' })
+              .set([seasonTag, seasonTitle, seasonDesc, seasonPoem], { y: 30 })
+              .to([seasonTag, seasonTitle, seasonDesc, seasonPoem], { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out', delay: 0.15 });
+        }
+
+        function startProgressLoop() {
+            cancelAnimationFrame(progressAnimId);
+            const t0 = performance.now();
+            function update() {
+                if (!isActive) return;
+                progressBar.style.width = Math.min(((performance.now() - t0) / 1000 / currentDuration) * 100, 100) + '%';
+                progressAnimId = requestAnimationFrame(update);
+            }
+            progressAnimId = requestAnimationFrame(update);
+        }
+
+        // 事件绑定
+        document.getElementById('nav-seasons-btn').addEventListener('click', openSeasons);
+        closeBtn.addEventListener('click', closeSeasons);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isActive) closeSeasons();
+            if (isActive && !isTransitioning) {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { transitionToSeason(SEASON_ORDER[(SEASON_ORDER.indexOf(currentSeason) + 1) % 4]); }
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { transitionToSeason(SEASON_ORDER[(SEASON_ORDER.indexOf(currentSeason) - 1 + 4) % 4]); }
+            }
+        });
+        ctrlBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isTransitioning) return;
+                const s = btn.dataset.season;
+                if (s !== currentSeason) transitionToSeason(s); else startSeason(s);
+            });
+        });
+    })();
+    </script>
+</body>
+</html>
